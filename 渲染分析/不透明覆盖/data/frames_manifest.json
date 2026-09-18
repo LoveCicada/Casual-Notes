@@ -1,0 +1,5 @@
+{
+  "replay": "unavailable",
+  "reason": "qrenderdoc.exe --python 在本环境会启动 Qt UI 后挂起，未能 SetFrameEvent/SaveTexture。阶段画面由 pipeline.json 按 Blend 公式在 HTML Canvas 重建；Present 使用捕获内嵌 thumbnail。",
+  "present": "frames/thumbnail.png"
+}

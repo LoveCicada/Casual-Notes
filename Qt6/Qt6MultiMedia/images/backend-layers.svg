@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" role="img">
+  <rect width="960" height="280" rx="16" fill="#101820"/>
+  <rect x="24" y="24" width="912" height="56" rx="10" fill="#41cd52"/>
+  <text x="480" y="58" text-anchor="middle" fill="#0b1a10" font-family="Segoe UI, sans-serif" font-size="17" font-weight="700">App API: QMediaPlayer / CaptureSession / QAudioSink + QML types</text>
+  <rect x="24" y="96" width="912" height="48" rx="10" fill="#243b52" stroke="#41cd52" stroke-opacity="0.4"/>
+  <text x="480" y="126" text-anchor="middle" fill="#e8eef5" font-family="Segoe UI, sans-serif" font-size="15">Built-in: QMediaDevices, QAudioDevice, QSoundEffect, QAudioSink / QAudioSource</text>
+  <rect x="24" y="160" width="300" height="92" rx="10" fill="#1e4a2e" stroke="#41cd52"/>
+  <text x="174" y="196" text-anchor="middle" fill="#9ad4a4" font-family="Segoe UI, sans-serif" font-size="12">Default except WASM / Boot2Qt</text>
+  <text x="174" y="222" text-anchor="middle" fill="#e8eef5" font-family="Segoe UI, sans-serif" font-size="16" font-weight="700">FFmpeg 7.1.3 backend</text>
+  <text x="174" y="242" text-anchor="middle" fill="#9ad4a4" font-family="Segoe UI, sans-serif" font-size="12">New features land here only</text>
+  <rect x="340" y="160" width="280" height="92" rx="10" fill="#1e3346" stroke="#5a7a94"/>
+  <text x="480" y="196" text-anchor="middle" fill="#b7c6d4" font-family="Segoe UI, sans-serif" font-size="12">Compat, limited support</text>
+  <text x="480" y="222" text-anchor="middle" fill="#e8eef5" font-family="Segoe UI, sans-serif" font-size="15">GStreamer / AVFoundation</text>
+  <text x="480" y="242" text-anchor="middle" fill="#b7c6d4" font-family="Segoe UI, sans-serif" font-size="12">WebAudio (WASM)</text>
+  <rect x="636" y="160" width="300" height="92" rx="10" fill="#3a2424" stroke="#c45c5c"/>
+  <text x="786" y="196" text-anchor="middle" fill="#f0b4b4" font-family="Segoe UI, sans-serif" font-size="12">Deprecated, gone next major</text>
+  <text x="786" y="222" text-anchor="middle" fill="#e8eef5" font-family="Segoe UI, sans-serif" font-size="15">WMF (6.10) / MediaCodec (6.8)</text>
+  <text x="786" y="242" text-anchor="middle" fill="#f0b4b4" font-family="Segoe UI, sans-serif" font-size="12">QT_MEDIA_BACKEND fallback</text>
+</svg>

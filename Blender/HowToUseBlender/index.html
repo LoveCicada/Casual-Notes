@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Blender 快速入门 · 图文并茂可视化指南</title>
+<meta name="description" content="一份面向新手的 Blender 快速上手可视化指南：界面速览、视图导航、核心变换、建模操作、完整工作流与快捷键速查表。" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ 顶部导航 ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#top">
+      <svg viewBox="0 0 64 64" class="brand-logo" aria-hidden="true">
+        <ellipse cx="32" cy="34" rx="26" ry="20" fill="#EA7609"/>
+        <ellipse cx="32" cy="32" rx="26" ry="20" fill="#F5A623"/>
+        <circle cx="40" cy="30" r="9" fill="#fff"/>
+        <circle cx="42" cy="30" r="4.5" fill="#2b2b2b"/>
+        <path d="M6 20 L20 30" stroke="#F5A623" stroke-width="6" stroke-linecap="round"/>
+        <circle cx="7" cy="20" r="4" fill="#F5A623"/>
+      </svg>
+      <span>Blender <b>快速入门</b></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#intro">认识</a>
+      <a href="#install">安装</a>
+      <a href="#interface">界面</a>
+      <a href="#navigate">导航</a>
+      <a href="#transform">变换</a>
+      <a href="#modes">模式</a>
+      <a href="#modeling">建模</a>
+      <a href="#workflow">工作流</a>
+      <a href="#cheatsheet">快捷键</a>
+      <a href="#path">学习路径</a>
+    </nav>
+    <button id="themeToggle" class="theme-toggle" title="切换明暗主题">🌙</button>
+  </div>
+</header>
+
+<!-- ============ Hero ============ -->
+<section class="hero" id="top">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="eyebrow">免费 · 开源 · GPL v3 · 全流程 3D 创作套件</p>
+    <h1>30 分钟<span class="grad">看懂 Blender</span><br/>从零开始的可视化入门</h1>
+    <p class="lead">
+      Blender 支持完整的 3D 流水线——建模、绑定、动画、模拟、渲染、合成、运动跟踪与视频剪辑。
+      本页用图解 + 交互的方式，带你快速掌握界面、导航、核心操作与工作流程。
+    </p>
+    <div class="hero-actions">
+      <a href="#interface" class="btn btn-primary">开始上手 →</a>
+      <a href="#cheatsheet" class="btn btn-ghost">快捷键速查表</a>
+      <a href="https://github.com/blender/blender" target="_blank" rel="noopener" class="btn btn-ghost">GitHub 仓库 ↗</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b>8</b><span>大流水线模块</span></div>
+      <div class="stat"><b>3</b><span>灵魂快捷键 G/R/S</span></div>
+      <div class="stat"><b>1</b><span>Tab 切换两种模式</span></div>
+      <div class="stat"><b>0</b><span>元 · 完全免费</span></div>
+    </div>
+  </div>
+  <!-- 装饰：线框立方体 -->
+  <svg class="hero-cube" viewBox="0 0 200 200" aria-hidden="true">
+    <g class="cube-spin">
+      <polygon points="100,20 175,62 175,138 100,180 25,138 25,62" fill="none" stroke="#F5A623" stroke-width="2" opacity="0.5"/>
+      <polygon points="100,20 175,62 100,104 25,62" fill="none" stroke="#EA7609" stroke-width="2"/>
+      <line x1="100" y1="104" x2="100" y2="180" stroke="#EA7609" stroke-width="2"/>
+      <line x1="25" y1="62" x2="25" y2="138" stroke="#F5A623" stroke-width="2" opacity="0.6"/>
+      <line x1="175" y1="62" x2="175" y2="138" stroke="#F5A623" stroke-width="2" opacity="0.6"/>
+      <circle cx="100" cy="20" r="3.5" fill="#fff"/><circle cx="175" cy="62" r="3.5" fill="#fff"/>
+      <circle cx="175" cy="138" r="3.5" fill="#fff"/><circle cx="100" cy="180" r="3.5" fill="#fff"/>
+      <circle cx="25" cy="138" r="3.5" fill="#fff"/><circle cx="25" cy="62" r="3.5" fill="#fff"/>
+      <circle cx="100" cy="104" r="4" fill="#F5A623"/>
+    </g>
+  </svg>
+</section>
+
+<main>
+
+<!-- ============ 1. 认识 Blender ============ -->
+<section class="section" id="intro">
+  <div class="section-head">
+    <span class="step-num">01</span>
+    <h2>先认识它：Blender 能做什么？</h2>
+    <p class="section-sub">一个软件覆盖整条 3D 创作链路，这也是它对新手最友好的地方——不用在多个软件间来回倒腾。</p>
+  </div>
+  <div class="grid grid-4">
+    <div class="card feature"><div class="fi">🧊</div><h3>建模 Modeling</h3><p>硬表面、有机形体、低模/高模，从基础几何体雕刻出万物。</p></div>
+    <div class="card feature"><div class="fi">🗿</div><h3>雕刻 Sculpting</h3><p>像捏泥巴一样做角色与有机细节，支持多分辨率与动态拓扑。</p></div>
+    <div class="card feature"><div class="fi">🎨</div><h3>材质 & UV</h3><p>节点式着色编辑器，程序化纹理 + 贴图绘制，PBR 全流程。</p></div>
+    <div class="card feature"><div class="fi">🦴</div><h3>绑定 & 动画</h3><p>骨骼装配（Rigify）、关键帧、曲线编辑、角色动作。</p></div>
+    <div class="card feature"><div class="fi">💡</div><h3>灯光 & 渲染</h3><p>EEVEE 实时渲染 + Cycles 光线追踪，物理级真实画面。</p></div>
+    <div class="card feature"><div class="fi">🌊</div><h3>模拟 Simulation</h3><p>流体、烟雾、布料、刚体、粒子等物理特效。</p></div>
+    <div class="card feature"><div class="fi">🎬</div><h3>合成 & 剪辑</h3><p>节点合成后期、内置视频序列编辑器，一站式成片。</p></div>
+    <div class="card feature"><div class="fi">🐍</div><h3>脚本扩展</h3><p>Python API + 海量插件，可定制工作流与自动化。</p></div>
+  </div>
+</section>
+
+<!-- ============ 2. 安装与初始设置 ============ -->
+<section class="section alt" id="install">
+  <div class="section-head">
+    <span class="step-num">02</span>
+    <h2>安装与第一步设置</h2>
+    <p class="section-sub">从官网下载安装，5 分钟把界面调成中文、确认鼠标操作方式。</p>
+  </div>
+  <div class="split">
+    <ol class="steps-list">
+      <li><span class="dot">1</span><div><h4>下载官方版本</h4><p>访问 <a href="https://www.blender.org/download/" target="_blank" rel="noopener">blender.org/download</a>，选择对应系统（Windows / macOS / Linux）。安装包约 300MB 左右。</p></div></li>
+      <li><span class="dot">2</span><div><h4>安装并启动</h4><p>一路默认下一步即可。首次打开会看到默认场景：一个立方体 + 摄像机 + 灯光。</p></div></li>
+      <li><span class="dot">3</span><div><h4>切换为简体中文</h4><p><code>Edit → Preferences → Interface → Translation → Language</code>，选择「简体中文」。</p></div></li>
+      <li><span class="dot">4</span><div><h4>笔记本用户设置</h4><p>没有三键鼠标时，在 Preferences 里勾选「模拟三键鼠标（Emulate 3 Button Mouse）」，用 <code>Alt + 左键</code> 代替中键。</p></div></li>
+      <li><span class="dot">5</span><div><h4>记住保存习惯</h4><p><code>Ctrl + S</code> 保存，<code>Ctrl + Z</code> 撤销。养成随手保存的好习惯。</p></div></li>
+    </ol>
+    <!-- 默认场景示意 SVG -->
+    <div class="svg-panel">
+      <svg viewBox="0 0 420 300" class="diagram" aria-label="Blender 默认场景">
+        <rect x="0" y="0" width="420" height="300" rx="10" fill="#1e1e1e"/>
+        <rect x="0" y="0" width="420" height="26" rx="10" fill="#2b2b2b"/>
+        <text x="14" y="18" fill="#bbb" font-size="12">Blender — 默认启动场景</text>
+        <!-- 网格地面 -->
+        <g stroke="#3a3a3a" stroke-width="1">
+          <line x1="30" y1="230" x2="390" y2="230"/>
+          <line x1="60" y1="205" x2="360" y2="205"/>
+          <line x1="90" y1="185" x2="330" y2="185"/>
+          <line x1="210" y1="150" x2="210" y2="260"/>
+          <line x1="150" y1="260" x2="270" y2="150"/>
+          <line x1="270" y1="260" x2="150" y2="150"/>
+        </g>
+        <!-- 立方体 -->
+        <g>
+          <polygon points="170,180 210,160 250,180 210,200" fill="#6f6f6f" stroke="#F5A623" stroke-width="2"/>
+          <polygon points="170,180 170,225 210,245 210,200" fill="#4a4a4a" stroke="#F5A623" stroke-width="2"/>
+          <polygon points="250,180 250,225 210,245 210,200" fill="#5a5a5a" stroke="#F5A623" stroke-width="2"/>
+        </g>
+        <!-- 3D 游标 -->
+        <g transform="translate(110,240)">
+          <circle r="12" fill="none" stroke="#ff5a5a" stroke-width="2"/>
+          <line x1="-12" y1="0" x2="12" y2="0" stroke="#ff5a5a" stroke-width="1.5"/>
+          <line x1="0" y1="-12" x2="0" y2="12" stroke="#ff5a5a" stroke-width="1.5"/>
+          <text x="16" y="4" fill="#ff8080" font-size="11">3D 游标</text>
+        </g>
+        <!-- 摄像机 -->
+        <g transform="translate(315,120)" stroke="#8ad" fill="none" stroke-width="2">
+          <rect x="-14" y="-9" width="22" height="18" rx="2"/>
+          <polygon points="8,-5 20,-11 20,11 8,5"/>
+          <text x="-14" y="26" fill="#8ad" font-size="11" stroke="none">摄像机</text>
+        </g>
+        <!-- 灯光 -->
+        <g transform="translate(300,60)" stroke="#ffe08a" fill="none" stroke-width="2">
+          <circle r="9"/><line x1="0" y1="9" x2="0" y2="22"/>
+          <text x="-10" y="-14" fill="#ffe08a" font-size="11" stroke="none">灯光</text>
+        </g>
+        <!-- 坐标轴 gizmo -->
+        <g transform="translate(50,70)">
+          <line x1="0" y1="0" x2="30" y2="0" stroke="#e05252" stroke-width="2.5"/><text x="33" y="4" fill="#e05252" font-size="12">X</text>
+          <line x1="0" y1="0" x2="0" y2="-30" stroke="#57c457" stroke-width="2.5"/><text x="-4" y="-34" fill="#57c457" font-size="12">Z</text>
+          <line x1="0" y1="0" x2="-18" y2="14" stroke="#4a8fe0" stroke-width="2.5"/><text x="-32" y="22" fill="#4a8fe0" font-size="12">Y</text>
+          <circle r="3" fill="#fff"/>
+        </g>
+      </svg>
+      <p class="svg-cap">默认场景三要素：<b>模型（立方体）</b>、<b>灯光</b>、<b>摄像机</b>，外加定位用的 <b>3D 游标</b>。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. 界面速览 ============ -->
+<section class="section" id="interface">
+  <div class="section-head">
+    <span class="step-num">03</span>
+    <h2>界面速览：每个区域是干嘛的</h2>
+    <p class="section-sub">把鼠标移到下方各区域上高亮查看说明。别一开始就改布局，先用预设工作区（Layout / Modeling / Sculpting / Shading / Animation）。</p>
+  </div>
+  <div class="iface-wrap">
+    <svg viewBox="0 0 860 480" class="iface" id="ifaceSvg" aria-label="Blender 界面布局图">
+      <!-- 顶部菜单 -->
+      <rect data-region="menu" x="10" y="10" width="840" height="34" rx="6" fill="#3a3a3a"/>
+      <text x="26" y="32" fill="#ddd" font-size="13">File  Edit  Render  Window  Help        工作区标签：Layout | Modeling | Sculpting | UV | Texture | Shading | Animation</text>
+      <!-- 工具栏 -->
+      <rect data-region="toolbar" x="10" y="52" width="46" height="360" rx="6" fill="#333"/>
+      <g fill="#888"><rect x="20" y="64" width="26" height="26" rx="4"/><rect x="20" y="98" width="26" height="26" rx="4"/><rect x="20" y="132" width="26" height="26" rx="4"/><rect x="20" y="166" width="26" height="26" rx="4"/><rect x="20" y="200" width="26" height="26" rx="4"/></g>
+      <!-- 3D 视口 -->
+      <rect data-region="viewport" x="64" y="52" width="540" height="360" rx="6" fill="#1b1b1b"/>
+      <g stroke="#2f2f2f"><line x1="64" y1="232" x2="604" y2="232"/><line x1="334" y1="52" x2="334" y2="412"/></g>
+      <g transform="translate(334,232)">
+        <polygon points="-56,-30 0,-60 56,-30 0,0" fill="#6f6f6f" stroke="#F5A623" stroke-width="2"/>
+        <polygon points="-56,-30 -56,40 0,70 0,0" fill="#4a4a4a" stroke="#F5A623" stroke-width="2"/>
+        <polygon points="56,-30 56,40 0,70 0,0" fill="#5a5a5a" stroke="#F5A623" stroke-width="2"/>
+      </g>
+      <g transform="translate(100,90)">
+        <line x1="0" y1="0" x2="34" y2="0" stroke="#e05252" stroke-width="3"/><line x1="0" y1="0" x2="0" y2="-34" stroke="#57c457" stroke-width="3"/><line x1="0" y1="0" x2="-20" y2="16" stroke="#4a8fe0" stroke-width="3"/>
+      </g>
+      <text x="330" y="392" fill="#F5A623" font-size="13" text-anchor="middle" font-weight="bold">3D 视口 · 主工作区</text>
+      <!-- 侧栏 N -->
+      <rect data-region="sidebar" x="524" y="52" width="80" height="360" rx="6" fill="#2a2a2a"/>
+      <text x="564" y="240" fill="#777" font-size="12" text-anchor="middle" transform="rotate(-90 564 240)">侧栏 (N)</text>
+      <!-- 大纲视图 -->
+      <rect data-region="outliner" x="612" y="52" width="238" height="170" rx="6" fill="#2a2a2a"/>
+      <g fill="#ccc" font-size="12">
+        <text x="626" y="76">▾ Scene Collection</text>
+        <text x="642" y="100" fill="#F5A623">▸ Cube</text>
+        <text x="642" y="124">▸ Camera</text>
+        <text x="642" y="148">▸ Light</text>
+      </g>
+      <text x="731" y="205" fill="#777" font-size="11" text-anchor="middle">大纲视图 Outliner</text>
+      <!-- 属性面板 -->
+      <rect data-region="properties" x="612" y="230" width="238" height="182" rx="6" fill="#2a2a2a"/>
+      <g fill="#888"><rect x="624" y="244" width="20" height="20" rx="3"/><rect x="650" y="244" width="20" height="20" rx="3"/><rect x="676" y="244" width="20" height="20" rx="3"/><rect x="702" y="244" width="20" height="20" rx="3"/><rect x="728" y="244" width="20" height="20" rx="3"/></g>
+      <rect x="624" y="278" width="214" height="14" rx="3" fill="#3a3a3a"/>
+      <rect x="624" y="300" width="214" height="14" rx="3" fill="#3a3a3a"/>
+      <rect x="624" y="322" width="150" height="14" rx="3" fill="#3a3a3a"/>
+      <text x="731" y="392" fill="#777" font-size="11" text-anchor="middle">属性面板 Properties</text>
+      <!-- 时间轴 -->
+      <rect data-region="timeline" x="10" y="420" width="840" height="50" rx="6" fill="#2a2a2a"/>
+      <g stroke="#444"><line x1="60" y1="445" x2="820" y2="445"/></g>
+      <g fill="#F5A623"><circle cx="120" cy="445" r="4"/><circle cx="240" cy="445" r="4"/><circle cx="420" cy="445" r="4"/></g>
+      <text x="26" y="449" fill="#888" font-size="11">▶</text>
+      <text x="430" y="462" fill="#777" font-size="11" text-anchor="middle">时间轴 Timeline（动画）</text>
+    </svg>
+    <aside class="iface-info" id="ifaceInfo">
+      <h3 id="ifaceTitle">悬停查看区域说明</h3>
+      <p id="ifaceDesc">将鼠标移到左侧界面图的任意彩色区域，这里会显示它的作用与常用操作。</p>
+      <ul id="ifaceTips" class="iface-tips"></ul>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 4. 视图导航 ============ -->
+<section class="section alt" id="navigate">
+  <div class="section-head">
+    <span class="step-num">04</span>
+    <h2>视图导航：你的"眼睛"</h2>
+    <p class="section-sub">三大鼠标操作 + 数字小键盘视角切换，是控制 3D 空间的基础。先练熟再建模。</p>
+  </div>
+  <div class="grid grid-3">
+    <div class="card nav-card"><div class="mouse"><span class="mid on"></span></div><h3>旋转视图</h3><p class="key">按住鼠标中键拖动</p><p>环绕物体从各个角度观察。</p></div>
+    <div class="card nav-card"><div class="mouse"><span class="mid on"></span><span class="shift">Shift</span></div><h3>平移视图</h3><p class="key">Shift + 中键拖动</p><p>上下左右移动整个画面。</p></div>
+    <div class="card nav-card"><div class="mouse"><span class="wheel on"></span></div><h3>缩放视图</h3><p class="key">滚动滚轮</h><p>拉近 / 推远，或 Ctrl + 中键拖动。</p></div>
+  </div>
+  <div class="numpad-panel">
+    <h3 class="mini-title">数字小键盘 · 视角切换</h3>
+    <div class="numpad" id="numpad">
+      <button data-view="透视/正交切换">5</button>
+      <div class="np-spacer"></div>
+      <button data-view="顶视图">7</button>
+      <button data-view="底视图 (Ctrl+7)">Ctrl 7</button>
+      <div class="np-spacer"></div>
+      <button data-view="前视图">1</button>
+      <button data-view="后视图 (Ctrl+1)">Ctrl 1</button>
+      <div class="np-spacer"></div>
+      <button data-view="右视图">3</button>
+      <button data-view="左视图 (Ctrl+3)">Ctrl 3</button>
+      <div class="np-spacer"></div>
+      <button data-view="摄像机视角">0</button>
+      <button data-view="聚焦选中物体">.</button>
+      <button data-view="反向当前视图">9</button>
+    </div>
+    <p class="np-out" id="npOut">点击上方按键查看对应视角 👆</p>
+  </div>
+</section>
+
+<!-- ============ 5. 核心变换 G/R/S ============ -->
+<section class="section" id="transform">
+  <div class="section-head">
+    <span class="step-num">05</span>
+    <h2>三大灵魂变换：G / R / S</h2>
+    <p class="section-sub">几乎所有物体操作都围绕它们。按下后再按 <b>X / Y / Z</b> 可锁定轴向；连按两次进入对应平面。</p>
+  </div>
+  <div class="grid grid-3 transform-grid">
+    <div class="card transform-card" data-t="move">
+      <div class="t-key">G</div>
+      <h3>移动 Grab</h3>
+      <svg viewBox="0 0 160 90" class="t-svg">
+        <line x1="20" y1="70" x2="140" y2="70" stroke="#e05252" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="20" y1="70" x2="20" y2="20" stroke="#57c457" stroke-width="2" marker-end="url(#ag)"/>
+        <rect x="60" y="40" width="26" height="26" fill="#F5A623" opacity="0.85"/>
+        <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#e05252"/></marker>
+        <marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#57c457"/></marker></defs>
+      </svg>
+      <p>抓取并移动物体或元素。</p>
+    </div>
+    <div class="card transform-card" data-t="rotate">
+      <div class="t-key">R</div>
+      <h3>旋转 Rotate</h3>
+      <svg viewBox="0 0 160 90" class="t-svg">
+        <path d="M80 20 A30 30 0 1 1 50 50" fill="none" stroke="#F5A623" stroke-width="2.5" marker-end="url(#ar2)"/>
+        <rect x="66" y="36" width="26" height="26" fill="#F5A623" opacity="0.85" transform="rotate(30 79 49)"/>
+        <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#F5A623"/></marker></defs>
+      </svg>
+      <p>绕轴旋转；连按 R R 自由旋转。</p>
+    </div>
+    <div class="card transform-card" data-t="scale">
+      <div class="t-key">S</div>
+      <h3>缩放 Scale</h3>
+      <svg viewBox="0 0 160 90" class="t-svg">
+        <rect x="50" y="35" width="20" height="20" fill="#F5A623" opacity="0.4"/>
+        <rect x="40" y="25" width="40" height="40" fill="none" stroke="#F5A623" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <line x1="95" y1="45" x2="120" y2="45" stroke="#F5A623" stroke-width="2.5" marker-end="url(#ar3)"/>
+        <defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#F5A623"/></marker></defs>
+      </svg>
+      <p>放大 / 缩小；单轴缩放按 S + X/Y/Z。</p>
+    </div>
+  </div>
+  <div class="confirm-tip">
+    <span>✅ 确认：<b>左键</b> / <b>Enter</b></span>
+    <span>❌ 取消：<b>右键</b> / <b>Esc</b></span>
+    <span>🎚 精细：按住 <b>Shift</b> 更慢，按住 <b>Ctrl</b> 吸附网格</span>
+    <span>↩ 复位：<b>Alt + G/R/S</b></span>
+    <span>📌 应用变换：<b>Ctrl + A</b></span>
+  </div>
+</section>
+
+<!-- ============ 6. 对象模式 vs 编辑模式 ============ -->
+<section class="section alt" id="modes">
+  <div class="section-head">
+    <span class="step-num">06</span>
+    <h2>核心概念：Tab 切换两种模式</h2>
+    <p class="section-sub">对象模式操作"整个物体"，编辑模式深入"顶点 / 边 / 面"。这是理解 Blender 建模的关键分水岭。</p>
+  </div>
+  <div class="modes-wrap">
+    <div class="mode-toggle">
+      <button class="mode-btn active" data-mode="object">对象模式 Object</button>
+      <span class="mode-tab">Tab ⇄</span>
+      <button class="mode-btn" data-mode="edit">编辑模式 Edit</button>
+    </div>
+    <div class="mode-stage">
+      <svg viewBox="0 0 400 240" class="mode-svg" id="modeSvg" aria-label="模式演示"></svg>
+      <div class="mode-desc" id="modeDesc"></div>
+    </div>
+    <div class="submodes" id="submodes">
+      <span class="mini-title">编辑模式下按数字键切换选择类型：</span>
+      <button class="chip active" data-sub="1">1 · 顶点</button>
+      <button class="chip" data-sub="2">2 · 边</button>
+      <button class="chip" data-sub="3">3 · 面</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. 常用建模操作 ============ -->
+<section class="section" id="modeling">
+  <div class="section-head">
+    <span class="step-num">07</span>
+    <h2>10 个必学建模操作</h2>
+    <p class="section-sub">进入编辑模式后，这些命令构成了 90% 的建模动作。悬停卡片查看快捷键。</p>
+  </div>
+  <div class="grid grid-5 modeling-grid" id="modelingGrid"></div>
+</section>
+
+<!-- ============ 8. 完整工作流 ============ -->
+<section class="section alt" id="workflow">
+  <div class="section-head">
+    <span class="step-num">08</span>
+    <h2>标准工作流：从一个想法到成片</h2>
+    <p class="section-sub">建模 → 材质 → 灯光 → 渲染 → 合成。跟着流水线走，不会迷失方向。</p>
+  </div>
+  <div class="pipeline" id="pipeline">
+    <div class="pipe-node" data-i="0"><div class="pi">🧊</div><h4>建模</h4><p>基础体 + 编辑模式塑形，做出几何形状。</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-node" data-i="1"><div class="pi">🎨</div><h4>UV & 材质</h4><p>展 UV、连节点，赋予颜色与质感。</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-node" data-i="2"><div class="pi">💡</div><h4>灯光</h4><p>布置主光/补光/轮廓光，营造氛围。</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-node" data-i="3"><div class="pi">📷</div><h4>摄像机</h4><p>构图取景，按 0 进入相机视角预览。</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-node" data-i="4"><div class="pi">🖥️</div><h4>渲染</h4><p>F12 出图，EEVEE 快 / Cycles 真实。</p></div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-node" data-i="5"><div class="pi">🎬</div><h4>合成后期</h4><p>调色、加特效，导出成品。</p></div>
+  </div>
+  <div class="try-box">
+    <h3 class="mini-title">🚀 30 分钟练手：做一个马克杯</h3>
+    <ol class="try-steps">
+      <li><code>Shift + A</code> → 网格 → 圆柱体，作为杯身基础</li>
+      <li><code>Tab</code> 进入编辑模式，选中顶面按 <code>E</code> 向上挤出内壁</li>
+      <li><code>Ctrl + R</code> 环切加线，<code>Ctrl + B</code> 倒角让杯口圆润</li>
+      <li>侧面挤出 <code>E</code> 拉出杯柄，调整形状</li>
+      <li>右侧属性面板新建材质，设置颜色 / 粗糙度 / 金属度</li>
+      <li>布一盏灯光，<code>F12</code> 渲染，得到第一个作品！</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 9. 快捷键速查表 ============ -->
+<section class="section" id="cheatsheet">
+  <div class="section-head">
+    <span class="step-num">09</span>
+    <h2>快捷键速查表</h2>
+    <p class="section-sub">建议打印贴屏幕旁，前三天强制用快捷键代替点菜单。可搜索 / 按分类筛选。</p>
+  </div>
+  <div class="cheat-controls">
+    <input type="text" id="cheatSearch" placeholder="🔍 搜索快捷键或功能，如：挤出、G、环切…" />
+    <div class="cheat-filters" id="cheatFilters">
+      <button class="chip active" data-cat="all">全部</button>
+      <button class="chip" data-cat="nav">视图导航</button>
+      <button class="chip" data-cat="obj">对象操作</button>
+      <button class="chip" data-cat="edit">编辑建模</button>
+      <button class="chip" data-cat="sys">系统通用</button>
+    </div>
+  </div>
+  <div class="cheat-table" id="cheatTable"></div>
+  <p class="cheat-count" id="cheatCount"></p>
+</section>
+
+<!-- ============ 10. 学习路径 ============ -->
+<section class="section alt" id="path">
+  <div class="section-head">
+    <span class="step-num">10</span>
+    <h2>循序渐进的学习路径</h2>
+    <p class="section-sub">别一上来就想学全部功能。按阶段推进，每阶段都有明确产出。</p>
+  </div>
+  <div class="roadmap">
+    <div class="road-item"><div class="road-week">第 1 周</div><div class="road-body"><h4>基础准备</h4><p>熟悉界面、练熟视图导航、记住 G/R/S 三大变换，跟着做一个简单模型（如小凳子 / 马克杯）。</p></div></div>
+    <div class="road-item"><div class="road-week">第 2-3 周</div><div class="road-body"><h4>建模进阶</h4><p>掌握编辑模式十大操作、修改器（细分表面 / 布尔 / 阵列），完成一个组合物体。</p></div></div>
+    <div class="road-item"><div class="road-week">第 4 周</div><div class="road-body"><h4>材质与灯光</h4><p>学习节点材质、UV 展开、PBR 原理，布置三点布光，用 EEVEE / Cycles 渲染。</p></div></div>
+    <div class="road-item"><div class="road-week">第 5-6 周</div><div class="road-body"><h4>完整作品</h4><p>跟做一个全流程项目（建模→材质→灯光→渲染→合成），产出可展示的成品图。</p></div></div>
+    <div class="road-item"><div class="road-week">之后</div><div class="road-body"><h4>选择方向深耕</h4><p>角色雕刻 / 硬表面 / 动画 / 特效模拟 / 产品可视化 / 游戏资产，选一个方向深入。</p></div></div>
+  </div>
+  <div class="grid grid-3 resource-grid">
+    <div class="card resource"><h3>📚 官方资源</h3><ul><li><a href="https://docs.blender.org/manual/" target="_blank" rel="noopener">官方参考手册</a></li><li><a href="https://www.blender.org/download/" target="_blank" rel="noopener">官网下载</a></li><li><a href="https://github.com/blender/blender" target="_blank" rel="noopener">GitHub 源码仓库</a></li></ul></div>
+    <div class="card resource"><h3>🎥 视频教程</h3><ul><li>Blender Guru「甜甜圈」经典入门</li><li>B 站 GenJi / KurTips 零基础系列</li><li>CG Geek、Beets3D 案例教程</li></ul></div>
+    <div class="card resource"><h3>🧩 常用插件</h3><ul><li>LoopTools（快速圆滑）</li><li>Node Wrangler（材质节点）</li><li>Bool Tool（布尔）· Rigify（绑定）</li></ul></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p>本页面为 Blender 学习调研的可视化整理，内容基于官方文档与社区教程归纳。</p>
+  <p>Blender 是自由开源软件，采用 <b>GNU GPL v3</b> 许可 · 仓库地址 <a href="https://github.com/blender/blender" target="_blank" rel="noopener">github.com/blender/blender</a></p>
+</footer>
+
+<button id="toTop" class="to-top" title="回到顶部">↑</button>
+
+<script src="script.js"></script>
+</body>
+</html>

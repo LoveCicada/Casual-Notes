@@ -1,0 +1,13 @@
+Modeling reference photos only. Not packaged into the .glb / .blend export.
+
+992.2 Carrera Coupe official dimensions (Porsche technical specs):
+  length 4542 mm, wheelbase 2450 mm, width 1852 mm (mirrors excluded),
+  height ~1300 mm, front track 1597 mm, rear track 1551 mm,
+  tyres 235/40 R19 front, 295/35 R20 rear.
+
+Photos (Wikimedia Commons, used as local proportion reference):
+  front_34.jpg  — 2025 Porsche 911 Carrera S.jpg
+  front_low.jpg — Porsche 992.2 coupes IMG 4603.jpg (rear 3/4)
+  side_34_b.jpg — Porsche 992.2 coupes IMG 4596.jpg
+  side_low.jpg  — Porsche 992 Carrera S coupe IMG 5831.jpg
+  rear.jpg      — 2025 Porsche 911 Carrera S rear.jpg (if present)

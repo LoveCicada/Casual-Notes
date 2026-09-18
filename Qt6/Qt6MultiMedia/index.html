@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qt 6.11.2 Multimedia 能做什么</title>
+  <style>
+    :root {
+      --qt: #41cd52;
+      --qt-dark: #2ea043;
+      --ink: #1a2330;
+      --muted: #5b6b7c;
+      --line: #d8e0e8;
+      --paper: #f4f7fa;
+      --card: #ffffff;
+      --hero: #101820;
+      --hero-2: #163042;
+      --warn: #b42318;
+      --ok-bg: #e8f8ec;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.6;
+    }
+    a { color: #1f7a32; }
+    img, svg { max-width: 100%; height: auto; display: block; }
+    code, .mono {
+      font-family: Consolas, "Cascadia Code", "Courier New", monospace;
+      font-size: 0.92em;
+    }
+    header.hero {
+      background:
+        radial-gradient(900px 400px at 80% -10%, rgba(65,205,82,0.22), transparent 60%),
+        linear-gradient(160deg, var(--hero) 0%, var(--hero-2) 100%);
+      color: #e8eef5;
+      padding: 56px 24px 40px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .eyebrow {
+      color: var(--qt);
+      letter-spacing: 0.12em;
+      font-size: 13px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    header.hero h1 {
+      font-size: clamp(28px, 4vw, 46px);
+      line-height: 1.2;
+      margin: 10px 0 16px;
+      font-weight: 750;
+    }
+    header.hero p.lead {
+      max-width: 760px;
+      color: #c5d4e0;
+      font-size: 18px;
+      margin: 0 0 28px;
+    }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      border: 1px solid rgba(65,205,82,0.35);
+      background: rgba(65,205,82,0.1);
+      color: #c8f0cf;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+    nav.toc {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(16,24,32,0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #243444;
+    }
+    nav.toc .wrap {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 10px 16px;
+    }
+    nav.toc a {
+      color: #c5d4e0;
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    nav.toc a:hover, nav.toc a.active { background: #243444; color: var(--qt); }
+    section { padding: 56px 24px; }
+    section.alt { background: #fff; }
+    h2 { font-size: 28px; margin: 0 0 8px; }
+    h3 { font-size: 22px; margin: 0 0 10px; }
+    .sub { color: var(--muted); margin: 0 0 28px; max-width: 720px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    a.card {
+      display: block;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 18px 16px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 1px 0 rgba(16,24,32,0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    a.card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(16,24,32,0.08);
+      border-color: #b7e4bf;
+    }
+    .card .icon {
+      width: 36px; height: 36px;
+      background: var(--ok-bg);
+      border-radius: 10px;
+      display: grid; place-items: center;
+      margin-bottom: 12px;
+    }
+    .card .icon img { width: 22px; height: 22px; }
+    .card h3 { font-size: 17px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .card .api { margin-top: 10px; color: #1f7a32; font-size: 12px; }
+    .split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 32px;
+      align-items: start;
+    }
+    .split.reverse { grid-template-columns: 0.85fr 1.15fr; }
+    .split.reverse .visual { order: 2; }
+    figure {
+      margin: 0;
+      background: #0f1720;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #243444;
+    }
+    figure img { width: 100%; background: #0f1720; }
+    figcaption {
+      padding: 10px 14px 12px;
+      color: #9fb0c0;
+      font-size: 12px;
+      background: #15202b;
+    }
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .chip {
+      background: var(--ok-bg);
+      color: #17632a;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+    .chip.neutral { background: #eef2f6; color: #445566; }
+    ul.facts { padding-left: 18px; margin: 12px 0 18px; }
+    ul.facts li { margin: 6px 0; }
+    .btn {
+      display: inline-block;
+      background: var(--qt);
+      color: #0b1a10;
+      text-decoration: none;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-right: 8px;
+      margin-top: 4px;
+    }
+    .btn.ghost {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .note {
+      background: #fff8e8;
+      border-left: 4px solid #e0b000;
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      color: #5c4a10;
+      font-size: 14px;
+    }
+    .warn {
+      background: #fdecea;
+      border-left: 4px solid var(--warn);
+      padding: 12px 14px;
+      border-radius: 0 10px 10px 0;
+      font-size: 14px;
+    }
+    .backend-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .timeline {
+      position: relative;
+      margin-left: 12px;
+      padding-left: 28px;
+      border-left: 3px solid #cdeecd;
+    }
+    .tl {
+      position: relative;
+      margin: 0 0 28px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .tl::before {
+      content: "";
+      position: absolute;
+      left: -39px;
+      top: 22px;
+      width: 14px; height: 14px;
+      background: var(--qt);
+      border-radius: 50%;
+      box-shadow: 0 0 0 4px #e8f8ec;
+    }
+    .tl.now { border-color: var(--qt); box-shadow: 0 8px 20px rgba(65,205,82,0.12); }
+    .tl .ver { color: var(--qt-dark); font-weight: 800; font-size: 14px; }
+    footer {
+      background: var(--hero);
+      color: #c5d4e0;
+      padding: 40px 24px 56px;
+      font-size: 14px;
+    }
+    footer h2 { color: #e8eef5; font-size: 20px; }
+    footer a { color: var(--qt); }
+    footer ul { padding-left: 18px; }
+    footer li { margin: 6px 0; }
+    .icons-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 12px 0 0;
+      padding: 10px 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .icons-row img { width: 24px; height: 24px; }
+    .icons-row span { color: var(--muted); font-size: 12px; }
+    @media (max-width: 860px) {
+      .split, .split.reverse, .backend-grid, .pair { grid-template-columns: 1fr; }
+      .split.reverse .visual { order: 0; }
+      section { padding: 40px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Qt Community / 开源 · 文档版本 6.11.2</div>
+      <h1>Qt Multimedia 能做什么</h1>
+      <p class="lead">
+        以开源最新版 <strong>Qt 6.11.2</strong> 为基准：先看模块现在能支撑哪些产品功能，
+        再用时间轴补充 6.5 到 6.11 的关键升级。6.11 本身只加了实时音频回调，
+        真正能做的事情在整条 Qt 6 Multimedia 能力地图上。
+      </p>
+      <div class="pills">
+        <span class="pill">三个子模块：Multimedia · Widgets · Spatial Audio</span>
+        <span class="pill">默认后端 FFmpeg 7.1.3</span>
+        <span class="pill">C++ 与 QML 成对 API</span>
+        <span class="pill">LGPL-3 / GPL-2 开源许可</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="页面导航">
+    <div class="wrap">
+      <a href="#cards">能力总览</a>
+      <a href="#arch">采集中枢</a>
+      <a href="#play">播放器</a>
+      <a href="#camera">相机</a>
+      <a href="#screen">屏幕采集</a>
+      <a href="#audio">裸音频</a>
+      <a href="#spatial">空间音频</a>
+      <a href="#pipeline">自定义管线</a>
+      <a href="#backend">后端与权限</a>
+      <a href="#timeline">升级时间轴</a>
+      <a href="#sources">来源</a>
+    </div>
+  </nav>
+
+  <section id="cards">
+    <div class="wrap">
+      <h2>能力总览</h2>
+      <p class="sub">九张卡片对应官方 Multimedia Overview 的典型配方。点进去看图文用例、关键类，以及能做成什么应用。</p>
+      <div class="cards">
+        <a class="card" href="#play">
+          <div class="icon"><img src="images/official/play_symbol.svg" alt=""></div>
+          <h3>媒体播放</h3>
+          <p>音视频文件、网络 URL、倍速、字幕轨、低延迟流。</p>
+          <div class="api mono">QMediaPlayer · MediaPlayer</div>
+        </a>
+        <a class="card" href="#camera">
+          <div class="icon"><img src="images/official/open_new.svg" alt=""></div>
+          <h3>相机应用</h3>
+          <p>取景器、拍照、录像、曝光/设备切换。</p>
+          <div class="api mono">QCamera · QImageCapture</div>
+        </a>
+        <a class="card" href="#screen">
+          <div class="icon"><img src="images/official/settings.svg" alt=""></div>
+          <h3>屏幕 / 窗口录制</h3>
+          <p>整屏采集、顶层窗口采集，预览或写成文件。</p>
+          <div class="api mono">QScreenCapture · QWindowCapture</div>
+        </a>
+        <a class="card" href="#audio">
+          <div class="icon"><img src="images/official/volume.svg" alt=""></div>
+          <h3>裸音频流</h3>
+          <p>声卡读写、格式协商、6.11 回调式实时 DSP。</p>
+          <div class="api mono">QAudioSink · QAudioSource</div>
+        </a>
+        <a class="card" href="#play">
+          <div class="icon"><img src="images/official/speaker.svg" alt=""></div>
+          <h3>低延迟音效</h3>
+          <p>按键音、游戏短音，不走完整播放器管线。</p>
+          <div class="api mono">QSoundEffect · SoundEffect</div>
+        </a>
+        <a class="card" href="#spatial">
+          <div class="icon"><img src="images/official/loop.svg" alt=""></div>
+          <h3>空间音频</h3>
+          <p>3D 声源、房间混响、耳机空间化。</p>
+          <div class="api mono">Qt Spatial Audio</div>
+        </a>
+        <a class="card" href="#pipeline">
+          <div class="icon"><img src="images/official/ff.svg" alt=""></div>
+          <h3>自定义帧 / 缓冲</h3>
+          <p>把内存里的视频帧和 PCM 送去预览或录像。</p>
+          <div class="api mono">QVideoFrameInput · QAudioBufferInput</div>
+        </a>
+        <a class="card" href="#pipeline">
+          <div class="icon"><img src="images/official/volume_mute.svg" alt=""></div>
+          <h3>解码后处理</h3>
+          <p>播放时取出 PCM，做电平表、分析、变调之外的处理。</p>
+          <div class="api mono">QAudioBufferOutput</div>
+        </a>
+        <a class="card" href="#backend">
+          <div class="icon"><img src="images/official/link.svg" alt=""></div>
+          <h3>设备枚举</h3>
+          <p>列出相机、麦克风、扬声器，热插拔更新。</p>
+          <div class="api mono">QMediaDevices</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="arch">
+    <div class="wrap">
+      <h2>采集中枢：QMediaCaptureSession</h2>
+      <p class="sub">相机、屏幕、窗口、自定义帧都不要各自为政。Qt 6 把它们接到同一个会话上，再分发给预览、录像、拍照和扬声器监听。</p>
+      <figure>
+        <img src="images/capture-session.svg" alt="QMediaCaptureSession 输入到输出的数据流示意图">
+        <figcaption>原创示意图。输入侧 6.5 起有屏幕，6.6 起有窗口，6.8 起可灌内存帧；输出侧预览、QMediaRecorder、QImageCapture、QAudioOutput 可同时挂接。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="play">
+    <div class="wrap">
+      <div class="split">
+        <div class="visual">
+          <figure>
+            <img src="images/player-mock.svg" alt="媒体播放器界面示意：画面、字幕、进度条、倍速与音量">
+            <figcaption>原创示意（Qt 6.11 官方示例页不再内嵌播放器截图）。控制图标来自官方 QML Media Player 示例。</figcaption>
+          </figure>
+          <div class="icons-row">
+            <img src="images/official/play_symbol.svg" alt="播放">
+            <img src="images/official/pause_symbol.svg" alt="暂停">
+            <img src="images/official/stop_symbol.svg" alt="停止">
+            <img src="images/official/backward10.svg" alt="后退10秒">
+            <img src="images/official/forward10.svg" alt="前进10秒">
+            <img src="images/official/volume.svg" alt="音量">
+            <img src="images/official/open_new.svg" alt="打开文件">
+            <span>来源：qtmultimedia 6.11 · examples/.../mediaplayer/images</span>
+          </div>
+        </div>
+        <div>
+          <div class="eyebrow">用例 1</div>
+          <h3>音视频播放器</h3>
+          <p>可做本地播放器、内嵌预览、带字幕的课件播放、监控回放。Widgets 用 <code>QMediaPlayer</code> + <code>QVideoWidget</code> + <code>QAudioOutput</code>；Quick 用 <code>MediaPlayer</code> + <code>VideoOutput</code>，或直接用 <code>Video</code>。</p>
+          <div class="chip-row">
+            <span class="chip">文件 / URL</span>
+            <span class="chip">倍速</span>
+            <span class="chip">字幕轨</span>
+            <span class="chip">低延迟流 6.10</span>
+            <span class="chip">变调补偿 6.10</span>
+          </div>
+          <ul class="facts">
+            <li>6.9：<code>endOfStreamPolicy</code> 可在片尾保留最后一帧；<code>mirrored</code> 沿 Y 轴镜像。</li>
+            <li>6.10：<code>QPlaybackOptions</code> 在「高质量回放」和 <code>LowLatencyStreaming</code> 之间取舍；FFmpeg 播放器可做 pitch compensation（Signalsmith Stretch）。</li>
+            <li>Qt 6 已把 <code>QMediaPlaylist</code> 移出模块，官方 player 示例里自带一份实现。</li>
+            <li>短音效用 <code>QSoundEffect</code>，不要为按键音拉起完整解码管线。</li>
+          </ul>
+          <a class="btn" href="https://doc.qt.io/qt-6.11/qtmultimedia-player-example.html" target="_blank" rel="noopener">Widgets Player 示例</a>
+          <a class="btn ghost" href="https://doc.qt.io/qt-6.11/qtmultimedia-video-mediaplayer-example.html" target="_blank" rel="noopener">QML Media Player</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="camera">
+    <div class="wrap">
+      <div class="split reverse">
+        <div class="visual">
+          <div class="pair">
+            <figure>
+              <img src="images/official/camera-example.png" alt="官方 Camera 示例：取景器、拍照与曝光补偿">
+              <figcaption>官方 Camera Example 截图（doc.qt.io 6.11）</figcaption>
+            </figure>
+            <figure>
+              <img src="images/official/qml-camera.png" alt="官方 QML declarative-camera 示例：拍照、切摄像头、切录像">
+              <figcaption>官方 QML Camera 截图 declarative-camera</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div>
+          <div class="eyebrow">用例 2</div>
+          <h3>拍照、录像、取景器</h3>
+          <p>可做扫码前置预览、会议摄像头、工业拍照工位、行车记录。硬件入口是 <code>QCamera</code>，但必须挂到 <code>QMediaCaptureSession</code>：拍照走 <code>QImageCapture</code>，录像走 <code>QMediaRecorder</code>，画面走 <code>QVideoWidget</code> / <code>VideoOutput</code>。</p>
+          <div class="chip-row">
+            <span class="chip">取景</span>
+            <span class="chip">JPEG / PNG</span>
+            <span class="chip">音视频录像</span>
+            <span class="chip">QPermission 6.6</span>
+          </div>
+          <ul class="facts">
+            <li>6.6 起 Qt 不再替你弹权限窗，应用自己 <code>requestPermission</code> 相机和麦克风。</li>
+            <li>6.6 起录像可更细地设质量、分辨率、码率。</li>
+            <li>6.7：<code>QCameraDevice::correctionAngle</code> 补偿摄像头相对自然方向的旋转。</li>
+          </ul>
+          <a class="btn" href="https://doc.qt.io/qt-6.11/qtmultimedia-camera-example.html" target="_blank" rel="noopener">Camera 示例</a>
+          <a class="btn ghost" href="https://doc.qt.io/qt-6.11/qtmultimedia-declarative-camera-example.html" target="_blank" rel="noopener">QML Camera</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen">
+    <div class="wrap">
+      <div class="split">
+        <div class="visual">
+          <figure>
+            <img src="images/screencapture.svg" alt="整屏采集与窗口采集接入预览和录像的示意图">
+            <figcaption>原创示意。6.11 官方 Screen Capture 示例页没有内嵌截图，故不用 Qt 5 旧界面冒充。</figcaption>
+          </figure>
+        </div>
+        <div>
+          <div class="eyebrow">用例 3</div>
+          <h3>屏幕与窗口采集</h3>
+          <p>可做远程协助、课件录屏、窗口级会议共享、UI 自动化回放。 <code>QScreenCapture</code>（6.5）采一块屏，<code>QWindowCapture</code>（6.6）采一个顶层窗口，都接到采集会话上预览或录像。</p>
+          <div class="chip-row">
+            <span class="chip">FFmpeg 后端</span>
+            <span class="chip">Wayland Portal 6.8</span>
+            <span class="chip">QWindow 构造 6.10</span>
+          </div>
+          <ul class="facts">
+            <li>移动端除 Android 外基本不支持；Android 还要前台服务权限。</li>
+            <li>Linux Wayland 不能靠 API 指定屏幕，会弹出系统 ScreenCast 选择框，依赖 XDG Desktop Portal + PipeWire。</li>
+            <li>6.10：可直接用 <code>QWindow*</code> 构造 <code>QCapturableWindow</code>。</li>
+          </ul>
+          <a class="btn" href="https://doc.qt.io/qt-6.11/qtmultimedia-screencapture-example.html" target="_blank" rel="noopener">Screen Capture 示例</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="audio">
+    <div class="wrap">
+      <div class="split reverse">
+        <div class="visual">
+          <div class="pair">
+            <figure>
+              <img src="images/official/audiooutput-example.png" alt="官方 Audio Output Test：设备选择、Callback Mode、采样格式">
+              <figcaption>官方 Audio Output 示例。界面已有 Callback Mode，对应 6.11 实时回调。</figcaption>
+            </figure>
+            <figure>
+              <img src="images/official/audiosource-example.png" alt="官方 Audio Source Test：电平表、输入设备、Pull Mode">
+              <figcaption>官方 Audio Source 示例：电平表 + 输入设备 + 格式协商。</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div>
+          <div class="eyebrow">用例 4</div>
+          <h3>裸音频与实时处理</h3>
+          <p>可做对讲、听力训练、软件仪器、VoIP 采集端、简易调音台。<code>QAudioSink</code> 往声卡送 PCM，<code>QAudioSource</code> 从麦克风拉 PCM，不经过编解码器。</p>
+          <div class="chip-row">
+            <span class="chip">6.11 回调 start()</span>
+            <span class="chip">6.10 按帧计数</span>
+            <span class="chip">设备热插拔</span>
+          </div>
+          <ul class="facts">
+            <li><strong>6.11 唯一 Multimedia 新 API：</strong> <code>QAudioSource::start</code> / <code>QAudioSink::start</code> 增加回调重载，面向实时处理。</li>
+            <li>6.10：缓冲可按帧数而不是按字节操作；Linux 增加原生 PipeWire 音频后端。</li>
+            <li>设备列表用 <code>QMediaDevices</code>，和相机枚举是同一套。</li>
+          </ul>
+          <a class="btn" href="https://doc.qt.io/qt-6/qaudiosink.html" target="_blank" rel="noopener">QAudioSink 文档</a>
+          <a class="btn ghost" href="https://doc.qt.io/qt-6/qaudiosource.html" target="_blank" rel="noopener">QAudioSource 文档</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="spatial">
+    <div class="wrap">
+      <div class="split">
+        <div class="visual">
+          <figure>
+            <img src="images/official/audiopanning-example.png" alt="官方 Spatial Audio 测试程序：方位、仰角、距离、混响与耳机空间化">
+            <figcaption>官方 Spatial Audio / audiopanning 示例。方位、距离、房间、混响、耳机空间化都在滑条上。</figcaption>
+          </figure>
+        </div>
+        <div>
+          <div class="eyebrow">用例 5</div>
+          <h3>三维空间音频</h3>
+          <p>独立子模块 <code>Qt Spatial Audio</code>。可做展陈导览、简易游戏声场、VR 预研、会议室模拟。听者在 <code>QAudioEngine</code> 里，声源是 <code>QSpatialSound</code>，环境用 <code>QAudioRoom</code>，背景立体声用 <code>QAmbientSound</code>。</p>
+          <div class="chip-row">
+            <span class="chip">Surround</span>
+            <span class="chip">Stereo</span>
+            <span class="chip">Headphone</span>
+          </div>
+          <ul class="facts">
+            <li>输出模式：扬声器环绕、强制立体声、耳机 HRTF 空间化。</li>
+            <li>坐标系默认厘米；+X 右、+Y 上、+Z 向后，和常见 3D 工具一致。</li>
+            <li>CMake：<code>find_package(Qt6 REQUIRED COMPONENTS SpatialAudio)</code>。</li>
+          </ul>
+          <a class="btn" href="https://doc.qt.io/qt-6/qtspatialaudio-index.html" target="_blank" rel="noopener">Spatial Audio 文档</a>
+          <a class="btn ghost" href="https://doc.qt.io/qt-6/multimediaoverview.html" target="_blank" rel="noopener">Overview Recipes</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="pipeline">
+    <div class="wrap">
+      <div class="split reverse">
+        <div class="visual">
+          <figure>
+            <img src="images/custom-pipeline.svg" alt="自定义视频帧和音频缓冲进入采集会话再预览或录像">
+            <figcaption>原创示意。6.8 起、仅 FFmpeg 后端：把算法/网络产生的帧灌进 Qt 编码管线。</figcaption>
+          </figure>
+        </div>
+        <div>
+          <div class="eyebrow">用例 6</div>
+          <h3>自定义媒体管线</h3>
+          <p>可做：算法叠加后录像、远程像素流转本地编码、合成器出片、虚拟摄像头。6.8 增加 <code>QVideoFrameInput</code> / <code>QAudioBufferInput</code>，按 pull 信号 <code>sendVideoFrame()</code> / <code>sendAudioBuffer()</code>。</p>
+          <div class="chip-row">
+            <span class="chip">仅 FFmpeg</span>
+            <span class="chip">QIODevice 录像</span>
+            <span class="chip">QAudioBufferOutput</span>
+          </div>
+          <ul class="facts">
+            <li><code>QAbstractVideoBuffer</code> 允许用自定义存储创建 <code>QVideoFrame</code>。</li>
+            <li><code>QMediaRecorder</code> 可把封装结果写到 <code>QIODevice</code>，不必先落盘。</li>
+            <li><code>QAudioBufferOutput</code> 从 <code>QMediaPlayer</code> 拿解码 PCM，官方 player 示例用它画电平表。</li>
+          </ul>
+          <a class="btn" href="https://doc.qt.io/qt-6.8/qvideoframeinput.html" target="_blank" rel="noopener">QVideoFrameInput</a>
+          <a class="btn ghost" href="https://doc.qt.io/qt-6.8/qaudiobufferinput.html" target="_blank" rel="noopener">QAudioBufferInput</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="backend">
+    <div class="wrap">
+      <h2>后端、平台与权限</h2>
+      <p class="sub">API 是跨平台的，能不能播某种编码仍取决于后端和本机硬件。新功能默认只出现在 FFmpeg 插件上。</p>
+      <div class="backend-grid">
+        <figure>
+          <img src="images/backend-layers.svg" alt="应用 API、内建音频核心、FFmpeg 默认后端与已弃用原生后端分层图">
+          <figcaption>原创分层图。Boot2Qt 默认仍是 GStreamer；WASM 用 WebAudio/WebVideo。</figcaption>
+        </figure>
+        <div>
+          <p class="note">切换后端：环境变量 <code>QT_MEDIA_BACKEND=ffmpeg|windows|darwin|android|gstreamer</code>。编译期可用 CMake <code>QT_DEFAULT_MEDIA_BACKEND</code>。</p>
+          <p class="warn" style="margin-top:12px">Android MediaCodec 自 6.8 弃用，Windows Media Foundation 自 6.10 弃用，都将在下个大版本移除。新项目不要再绑原生后端。</p>
+          <ul class="facts">
+            <li>在线安装器里的 FFmpeg 是动态链接，应用要用 windeployqt 等工具把库带走（Linux/X11 除外）。</li>
+            <li>6.6 起相机/麦克风走 <code>QPermission</code> / QML permissions，示例见 Camera。</li>
+            <li>H.264 等编码可能涉及专利费，Qt 许可不覆盖。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="timeline">
+    <div class="wrap">
+      <h2>6.5 → 6.11 升级时间轴</h2>
+      <p class="sub">辅助阅读。开源用户跟最新小版本（当前 6.11.2）；6.8 LTS 后续补丁对 Community 延迟开放。</p>
+      <div class="timeline">
+        <article class="tl">
+          <div class="ver">Qt 6.5</div>
+          <h3>FFmpeg 转正 + 屏幕采集</h3>
+          <p>FFmpeg 成为 macOS / Windows / Android / Linux（非 Yocto）默认后端。新增 <code>QScreenCapture</code>，经采集会话预览或录像。</p>
+        </article>
+        <article class="tl">
+          <div class="ver">Qt 6.6</div>
+          <h3>窗口采集 + 权限外置</h3>
+          <p>新增 <code>QWindowCapture</code>。模块不再自己申请音视频权限，改由应用使用 <code>QPermission</code>。录像质量、分辨率、码率控制变细。</p>
+        </article>
+        <article class="tl">
+          <div class="ver">Qt 6.7</div>
+          <h3>Windows 动态 FFmpeg</h3>
+          <p>Windows 上 FFmpeg 改为动态链接，预编译库随在线安装器提供，应用必须一起部署。<code>autoPlay</code>；<code>QCameraDevice::correctionAngle</code>。</p>
+        </article>
+        <article class="tl">
+          <div class="ver">Qt 6.8</div>
+          <h3>自定义帧进录像管线</h3>
+          <p><code>QVideoFrameInput</code>、<code>QAudioBufferInput</code>、<code>QAudioBufferOutput</code>、<code>QAbstractVideoBuffer</code>；录像可写 <code>QIODevice</code>；Wayland ScreenCast；iOS 可用 FFmpeg；Android 原生后端弃用。</p>
+        </article>
+        <article class="tl">
+          <div class="ver">Qt 6.9</div>
+          <h3>播放呈现细节</h3>
+          <p><code>VideoOutput</code> / <code>Video</code> 增加 <code>endOfStreamPolicy</code>（片尾留最后一帧）和 <code>mirrored</code>。</p>
+        </article>
+        <article class="tl">
+          <div class="ver">Qt 6.10</div>
+          <h3>播放选项与 WMF 弃用</h3>
+          <p>PipeWire 音频后端；pitch compensation；<code>QPlaybackOptions</code>；<code>QCapturableWindow(QWindow*)</code>；音频缓冲按帧计数；Windows Media Foundation 弃用。</p>
+        </article>
+        <article class="tl now">
+          <div class="ver">Qt 6.11.2 · 开源最新</div>
+          <h3>实时音频回调</h3>
+          <p><code>QAudioSource</code> / <code>QAudioSink</code> 增加 callback 版 <code>start()</code>，专门给实时处理。捆绑 FFmpeg 7.1.3。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <footer id="sources">
+    <div class="wrap">
+      <h2>来源与许可</h2>
+      <p>正文是对官方文档的中文归纳，不是 Qt 文档副本。截图与示例图标版权属 The Qt Company 及各自作者，文档按 GNU Free Documentation License 1.3 提供。</p>
+      <ul>
+        <li>模块索引：<a href="https://doc.qt.io/qt-6/qtmultimedia-index.html">Qt Multimedia 6.11.2</a></li>
+        <li>能力配方：<a href="https://doc.qt.io/qt-6/multimediaoverview.html">Multimedia Overview</a></li>
+        <li>示例列表：<a href="https://doc.qt.io/qt-6/multimedia-examples.html">Qt Multimedia Examples</a></li>
+        <li>What’s New：<a href="https://doc.qt.io/qt-6/whatsnew65.html">6.5</a> · <a href="https://doc.qt.io/qt-6.8/whatsnew66.html">6.6</a> · <a href="https://doc.qt.io/qt-6/whatsnew67.html">6.7</a> · <a href="https://doc.qt.io/qt-6/whatsnew68.html">6.8</a> · <a href="https://doc.qt.io/qt-6/whatsnew69.html">6.9</a> · <a href="https://doc.qt.io/qt-6.10/whatsnew610.html">6.10</a> · <a href="https://doc.qt.io/qt-6/whatsnew611.html">6.11</a></li>
+      </ul>
+      <h2>图片出处</h2>
+      <ul>
+        <li><code>images/official/camera-example.png</code>、<code>qml-camera.png</code>、<code>audiooutput-example.png</code>、<code>audiosource-example.png</code>、<code>audiopanning-example.png</code>：<a href="https://doc.qt.io/qt-6.11/images/">doc.qt.io/qt-6.11/images</a></li>
+        <li>播放器 SVG 图标：<a href="https://code.qt.io/cgit/qt/qtmultimedia.git/tree/examples/multimedia/video/mediaplayer/images?h=6.11">qtmultimedia.git 6.11 mediaplayer/images</a></li>
+        <li><code>capture-session.svg</code>、<code>player-mock.svg</code>、<code>screencapture.svg</code>、<code>custom-pipeline.svg</code>、<code>backend-layers.svg</code>：本页原创示意图</li>
+        <li>未采用 Qt 5 旧版播放器界面冒充 6.11。Screen Capture 官方页无截图，使用原创示意图并外链示例。</li>
+      </ul>
+    </div>
+  </footer>
+
+  <script>
+    const links = [...document.querySelectorAll("nav.toc a")];
+    const ids = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+    const setActive = () => {
+      let current = ids[0];
+      for (const el of ids) {
+        if (el.getBoundingClientRect().top <= 96) current = el;
+      }
+      links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + current.id));
+    };
+    document.addEventListener("scroll", setActive, { passive: true });
+    setActive();
+  </script>
+</body>
+</html>

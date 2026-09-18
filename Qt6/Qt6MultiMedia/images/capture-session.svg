@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 520" role="img">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f1a24"/>
+      <stop offset="1" stop-color="#163042"/>
+    </linearGradient>
+    <linearGradient id="hub" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#41cd52"/>
+      <stop offset="1" stop-color="#2ea043"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.28"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7d93a8"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="520" rx="18" fill="url(#bg)"/>
+  <text x="40" y="42" fill="#9ad4a4" font-family="Segoe UI, sans-serif" font-size="15" letter-spacing="1.5">QMediaCaptureSession</text>
+  <text x="40" y="70" fill="#e8eef5" font-family="Segoe UI, sans-serif" font-size="24" font-weight="700">Inputs  -&gt;  one session  -&gt;  outputs</text>
+  <g font-family="Segoe UI, sans-serif" filter="url(#shadow)">
+    <rect x="36" y="108" width="250" height="52" rx="10" fill="#1e3346" stroke="#3d5a73"/>
+    <text x="161" y="140" text-anchor="middle" fill="#e8eef5" font-size="16">QCamera</text>
+    <rect x="36" y="172" width="250" height="52" rx="10" fill="#1e3346" stroke="#3d5a73"/>
+    <text x="161" y="204" text-anchor="middle" fill="#e8eef5" font-size="16">QScreenCapture  6.5</text>
+    <rect x="36" y="236" width="250" height="52" rx="10" fill="#1e3346" stroke="#3d5a73"/>
+    <text x="161" y="268" text-anchor="middle" fill="#e8eef5" font-size="16">QWindowCapture  6.6</text>
+    <rect x="36" y="300" width="250" height="52" rx="10" fill="#1e3346" stroke="#3d5a73"/>
+    <text x="161" y="332" text-anchor="middle" fill="#e8eef5" font-size="15">QVideoFrameInput  6.8</text>
+    <rect x="36" y="364" width="250" height="52" rx="10" fill="#1e3346" stroke="#3d5a73"/>
+    <text x="161" y="396" text-anchor="middle" fill="#e8eef5" font-size="15">QAudioInput / BufferInput</text>
+  </g>
+  <text x="36" y="448" fill="#7d93a8" font-family="Segoe UI, sans-serif" font-size="13">Capture sources</text>
+  <g filter="url(#shadow)">
+    <rect x="380" y="188" width="320" height="160" rx="16" fill="url(#hub)"/>
+    <text x="540" y="248" text-anchor="middle" fill="#0b1a10" font-family="Segoe UI, sans-serif" font-size="18" font-weight="700">QMediaCaptureSession</text>
+    <text x="540" y="278" text-anchor="middle" fill="#0b1a10" font-family="Segoe UI, sans-serif" font-size="14">CaptureSession (QML)</text>
+    <text x="540" y="308" text-anchor="middle" fill="#14331c" font-family="Segoe UI, sans-serif" font-size="13">preview / record / photo</text>
+  </g>
+  <g font-family="Segoe UI, sans-serif" filter="url(#shadow)">
+    <rect x="794" y="108" width="250" height="64" rx="10" fill="#243b52" stroke="#41cd52" stroke-opacity="0.45"/>
+    <text x="919" y="136" text-anchor="middle" fill="#e8eef5" font-size="15">QVideoWidget / VideoOutput</text>
+    <text x="919" y="156" text-anchor="middle" fill="#9ad4a4" font-size="12">viewfinder</text>
+    <rect x="794" y="188" width="250" height="64" rx="10" fill="#243b52" stroke="#41cd52" stroke-opacity="0.45"/>
+    <text x="919" y="216" text-anchor="middle" fill="#e8eef5" font-size="15">QMediaRecorder</text>
+    <text x="919" y="236" text-anchor="middle" fill="#9ad4a4" font-size="12">file or QIODevice</text>
+    <rect x="794" y="268" width="250" height="64" rx="10" fill="#243b52" stroke="#41cd52" stroke-opacity="0.45"/>
+    <text x="919" y="296" text-anchor="middle" fill="#e8eef5" font-size="15">QImageCapture</text>
+    <text x="919" y="316" text-anchor="middle" fill="#9ad4a4" font-size="12">JPEG / PNG stills</text>
+    <rect x="794" y="348" width="250" height="64" rx="10" fill="#243b52" stroke="#41cd52" stroke-opacity="0.45"/>
+    <text x="919" y="376" text-anchor="middle" fill="#e8eef5" font-size="15">QAudioOutput</text>
+    <text x="919" y="396" text-anchor="middle" fill="#9ad4a4" font-size="12">monitor speakers</text>
+  </g>
+  <text x="794" y="448" fill="#7d93a8" font-family="Segoe UI, sans-serif" font-size="13">Outputs</text>
+  <g stroke="#7d93a8" stroke-width="2" fill="none" marker-end="url(#arrow)">
+    <path d="M286 134 H360 V230 H380"/>
+    <path d="M286 198 H350 V255 H380"/>
+    <path d="M286 262 H380"/>
+    <path d="M286 326 H350 V280 H380"/>
+    <path d="M286 390 H360 V310 H380"/>
+    <path d="M700 230 H760 V140 H794"/>
+    <path d="M700 260 H794"/>
+    <path d="M700 290 H760 V300 H794"/>
+    <path d="M700 318 H760 V380 H794"/>
+  </g>
+</svg>

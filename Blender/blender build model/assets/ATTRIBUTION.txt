@@ -1,0 +1,25 @@
+Porsche 911 Carrera 4S 3D model
+================================
+
+Original author: Karol Miklas / Lionsharp Studios
+Title:          Free Porsche 911 Carrera 4S
+Year:           2013 991 generation (not 992.2)
+License:        Creative Commons Attribution-ShareAlike (CC BY-SA)
+Source:         https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf
+Sketchfab:      https://sketchfab.com/karolmiklas
+Author site:    Lionsharp Studios
+
+Local file:
+  assets/lionsharp_911_carrera_4s/911-carrera-4s.glb
+
+This copy was obtained from a public GitHub mirror of the same
+CC BY-SA asset (ASouthernCat/Porsche911-carshow-threejs, public/911-draco.glb),
+which credits Karol Miklas and the Sketchfab listing above.
+
+This project imports, rescales to real 991 length (~4.49 m), studio-lights,
+and re-exports the model. Those outputs (output/porsche_911.blend,
+output/porsche_911.glb, preview and view renders) are derivative works
+and remain CC BY-SA. You must keep this attribution and share alike.
+
+Porsche, 911, and Carrera are trademarks of Dr. Ing. h.c. F. Porsche AG.
+This project does not include official Porsche CAD, trademarks, or logos.

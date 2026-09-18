@@ -1,0 +1,23 @@
+Local proportion references only. Not packaged into the .glb / .blend export.
+
+2024 BYD Han DM-i Honor Edition (汉 2024款 DM-i 荣耀版)
+  Listed 2024-02. Exterior is the 2022 facelift / 2023 Champion generation.
+  Official dimensions: 4975 x 1910 x 1495 mm, wheelbase 2920 mm, track 1640/1640 mm.
+  Sources: PCauto / Sohu Auto reporting of manufacturer specs.
+
+Wikimedia Commons photos (same-generation Han DM-i facelift, CC licensed per each file page).
+Used as Image Empties in Blender. Honor Edition 2024 did not publish orthogonal engineering views.
+
+  front.jpg       2023 BYD Han DM-i (facelift), front 8.17.23.jpg
+  rear.jpg        2023 BYD Han DM-i (facelift), rear 8.17.23.jpg
+  side_crop.jpg   BYD Han DM-i IMG01 (cropped).jpg
+  front_34_a.jpg  BYD Han DM-i 2022082101 (cropped).jpg
+  front_34_b.jpg  BYD Han DM-i IMG001.jpg
+  side_34.jpg     BYD Han DM-i 2022082102.jpg
+  rear_34.jpg     BYD Han DM-i IMG002.jpg
+  facelift_small.jpg  BYD Han DM-i facelift photo1.jpg
+  showroom.jpg    BYD Han DM-i 001.jpg
+
+Category: https://commons.wikimedia.org/wiki/Category:BYD_Han_DM-i
+
+BYD trademarks and the dragon emblem are not reproduced as textures on the exported model.

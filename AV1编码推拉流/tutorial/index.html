@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OBS AV1 本地推拉流教程（ZLMediaKit / MediaMTX）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <button class="btn btn-ghost mobile-toggle" type="button" aria-label="打开目录">目录</button>
+
+  <div class="layout">
+    <aside class="side">
+      <p class="brand">AV1 <span>Push Lab</span></p>
+      <p class="side-note">OBS NVENC AV1 本地推拉流<br />ZLM 保底 · MediaMTX 已通</p>
+      <nav>
+        <ul class="nav-list">
+          <li><a href="#hero">封面</a></li>
+          <li><a href="#faq">六问速览</a></li>
+          <li><a href="#env">环境清单</a></li>
+          <li><a href="#setup">分步搭建</a></li>
+          <li><a href="#mediamtx">MediaMTX AV1</a></li>
+          <li><a href="#protocol">协议说明</a></li>
+          <li><a href="#paths">验证路径</a></li>
+          <li><a href="#av1-next">AV1 排查</a></li>
+          <li><a href="#checklist">自测清单</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <section class="section hero" id="hero">
+        <div class="kicker">Local Streaming Guide</div>
+        <h1>OBS AV1 本地推拉流</h1>
+        <p class="hero-lead">
+          用 NVIDIA NVENC AV1 推到本机流媒体服务器。ZLMediaKit 可做 H.264 保底；
+          <strong style="color:var(--text)">MediaMTX</strong>（Windows 独立 exe、无需 Docker）已验证可收发 AV1 Enhanced RTMP。
+        </p>
+        <div class="callout callout-ok" style="max-width:42rem;margin:0 0 1rem">
+          <strong>本机验证结果（更新至 2026-09-18）</strong>
+          <div class="badge-row">
+            <span class="badge badge-ok">ZLM · H.264 已通</span>
+            <span class="badge badge-bad">ZLM · AV1 仍断</span>
+            <span class="badge badge-ok">MediaMTX · AV1 已通</span>
+          </div>
+          <p style="margin:0.6rem 0 0">
+            NVENC H.264 → ZLMediaKit → ffplay 正常；同一 OBS 推 NVENC AV1 到 ZLM 仍断连（<code>VpxRtmp</code> 断言）。
+            换 <strong style="color:var(--text)">MediaMTX v1.21.0</strong> 后推流登记为 <code>AV1 + MPEG-4 Audio</code>；
+            拉流需 <code>ffplay -rtmp_enhanced_codecs av01,mp4a ...</code>（已跑通）。
+          </p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#mediamtx">看 MediaMTX AV1 步骤</a>
+          <a class="btn btn-ghost" href="#faq">先看六问结论</a>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <h2>六问速览</h2>
+        <p class="section-lead">基于你本机截图、ZLMediaKit 启动日志与协议调研整理。点开可看详情。</p>
+
+        <div class="faq">
+          <details class="faq-item" open>
+            <summary><span class="faq-q">01</span>流媒体服务器本地安装路径是什么？</summary>
+            <div class="faq-body">
+              <div class="badge-row"><span class="badge badge-ok">已确认</span></div>
+              <p>安装目录：<code>D:\soft\ZLMediaKit\ZLMediaKit</code></p>
+              <p>主程序：<code>D:\soft\ZLMediaKit\ZLMediaKit\MediaServer.exe</code></p>
+              <figure class="figure">
+                <img src="assets/01-zlmediakit-install-dir.png" alt="ZLMediaKit 安装目录，MediaServer.exe 被选中" />
+                <figcaption class="figcap">图 1 · 安装目录中的 MediaServer.exe 与 config.ini</figcaption>
+              </figure>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span class="faq-q">02</span>双击启动 MediaServer.exe 后，服务器地址是多少？</summary>
+            <div class="faq-body">
+              <div class="badge-row"><span class="badge badge-ok">本机回环</span></div>
+              <p>地址不是 exe 路径，而是「协议 + IP + 端口 + 应用名 + 流名」。</p>
+              <p>你当前推流使用：</p>
+              <p><code>rtmp://127.0.0.1:1935/live/test</code></p>
+              <ul>
+                <li>RTMP：TCP <code>1935</code></li>
+                <li>HTTP：TCP <code>80</code>（管理页 / HTTP-FLV 等）</li>
+                <li>RTSP：TCP <code>554</code></li>
+                <li>HTTPS：TCP <code>443</code></li>
+              </ul>
+              <figure class="figure">
+                <img src="assets/02-mediaserver-startup.png" alt="MediaServer 启动日志，显示已加载 AV1 并监听端口" />
+                <figcaption class="figcap">图 2 · 启动成功：已注册 AV1，并监听 1935 / 80 / 554 等端口</figcaption>
+              </figure>
+              <div class="callout callout-info">
+                <strong>config.ini 怎么加载？</strong>
+                安装目录里的 <code>config.ini</code> 注释会写「范例配置」。对<strong style="color:var(--text)">你现在这种发行布局</strong>（<code>MediaServer.exe</code> 与 <code>config.ini</code> 同目录）：<strong style="color:var(--text)">双击启动会自动加载同目录配置，不必加命令行参数。</strong>
+                只有当你要加载<strong style="color:var(--text)">别的路径</strong>上的配置文件时，才需要：
+                <code>MediaServer.exe -c 路径\config.ini</code>
+              </div>
+              <figure class="figure">
+                <img src="assets/09-config-ini-sample-header.png" alt="config.ini 文件头注释说明范例与 -c 参数" />
+                <figcaption class="figcap">图 2b · 注释中的「范例 / -c」针对源码树或跨路径加载；同目录双击无需 -c</figcaption>
+              </figure>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span class="faq-q">03</span>RTMP 是否支持 NVIDIA NVENC AV1？</summary>
+            <div class="faq-body">
+              <div class="badge-row">
+                <span class="badge badge-bad">传统 RTMP 否</span>
+                <span class="badge badge-ok">Enhanced RTMP 是</span>
+                <span class="badge badge-ok">本机 enhanced=1</span>
+              </div>
+              <p><strong style="color:var(--text)">传统 RTMP / 标准 FLV 不支持 AV1。</strong>历史上主要承载 H.264 等旧编码。</p>
+              <p><strong style="color:var(--text)">Enhanced RTMP（E-RTMP）支持 AV1。</strong>OBS 选 NVENC AV1 并向 <code>rtmp://</code> 推流时，走的是增强 RTMP（FourCC 如 <code>av01</code>），不是老协议。</p>
+              <p>ZLMediaKit 支持 <code>enhanced-rtmp (H265/VP8/VP9/AV1/OPUS)</code>。你本机安装目录 <code>config.ini</code> 的 <code>[rtmp]</code> 段<strong style="color:var(--text)">已经是 <code>enhanced=1</code></strong>，断连不能再归因于「没开 enhanced」。</p>
+              <p><strong style="color:var(--text)">本机结论：</strong>ZLM 对 OBS NVENC AV1 的 E-RTMP 仍解析失败；改用 <a href="#mediamtx">MediaMTX</a> 后同一 OBS 推流可成功登记 AV1。</p>
+              <figure class="figure">
+                <img src="assets/08-config-ini-rtmp-enhanced.png" alt="config.ini [rtmp] 段 enhanced=1" />
+                <figcaption class="figcap">图 2c · 本机 [rtmp] enhanced=1 已开启（增强型 RTMP 标准）</figcaption>
+              </figure>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span class="faq-q">04</span>OBS 如何向 MediaServer 推 AV1 的 SRT 流？</summary>
+            <div class="faq-body">
+              <div class="badge-row">
+                <span class="badge badge-bad">OBS→ZLM AV1 SRT 不可行</span>
+                <span class="badge badge-ok">H.264 SRT 可测</span>
+              </div>
+              <p><strong style="color:var(--text)">结论：当前做不到。</strong>不要在 OBS 里用 SRT 去推 <code>NVIDIA NVENC AV1</code>。</p>
+              <p>三层限制叠在一起：</p>
+              <ul>
+                <li><strong style="color:var(--text)">OBS 原生 SRT</strong>固定封装为 <strong style="color:var(--text)">MPEG-TS</strong>；官方明确不支持 AV1（编码器不可选或被禁）。</li>
+                <li><strong style="color:var(--text)">ZLMediaKit SRT</strong>推/拉载荷也必须是 <strong style="color:var(--text)">TS</strong>。</li>
+                <li><strong style="color:var(--text)">AV1-in-MPEG-TS</strong>业界仍不成熟；ZLM 对 ts/hls 的 AV1 支持也不完善。</li>
+              </ul>
+              <p>因此 <strong style="color:var(--text)">OBS → SRT → MediaServer 的 AV1 路径不存在</strong>。AV1 请改走 <a href="#mediamtx">MediaMTX + Enhanced RTMP</a>（已验证）；ZLM 侧生产继续用已验证的 H.264 RTMP。</p>
+              <div class="callout callout-info">
+                <strong>测 SRT（H.264）— 注意 OBS 与 ffmpeg 行为不同</strong>
+                <p>本机实测：</p>
+                <ul>
+                  <li><strong style="color:var(--text)">ffmpeg</strong> 用未编码地址可成功推入 ZLM（登记为 <code>srt_push</code>）：<br /><code>srt://127.0.0.1:9000?streamid=#!::r=live/test,m=publish</code></li>
+                  <li><strong style="color:var(--text)">OBS</strong> 若改成百分号编码（如 <code>%23!%3A%3A...</code>）会直接弹「连接失败」，日志为 <code>Failed to open the url</code> / <code>SRT socket not connected</code>。</li>
+                  <li>OBS 用文档原文未编码地址时，部分环境会把 <code>#</code> 当 URL fragment 截断，ZLM 报 <code>stream id not vaild</code>。</li>
+                </ul>
+                <p><strong style="color:var(--text)">建议：</strong>OBS→ZLM 稳定推流继续用已验证的 <strong style="color:var(--text)">RTMP + H.264</strong>。若必须 SRT，优先用 ffmpeg 推；或在 OBS「输出→录制→自定义 FFmpeg」里填未编码 SRT URL 试一次（与直播输出解析可能不同）。</p>
+                <p>ffmpeg 推流示例：</p>
+                <p><code>ffmpeg -re -i input.mp4 -c:v libx264 -c:a aac -f mpegts "srt://127.0.0.1:9000?streamid=#!::r=live/test,m=publish"</code></p>
+                <p>拉流：<code>ffplay -i "srt://127.0.0.1:9000?streamid=#!::r=live/test"</code></p>
+              </div>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span class="faq-q">05</span>为何「设置 → 输出」里视频编码器置灰？</summary>
+            <div class="faq-body">
+              <div class="badge-row">
+                <span class="badge badge-warn">输出活跃会锁</span>
+                <span class="badge badge-ok">重装新版已恢复</span>
+              </div>
+              <p><strong style="color:var(--text)">与 ZLM 是否默认启动无关。</strong>编码器能否修改只取决于 OBS 自身状态。</p>
+              <p><strong style="color:var(--text)">常见原因 1：</strong>正在直播 / 录制 / 回放缓存 / 虚拟摄像机 / 部分插件输出时会整页锁定。先全部停掉再改。</p>
+              <figure class="figure">
+                <img src="assets/04-obs-output-encoder-locked.png" alt="OBS 输出页 NVIDIA NVENC AV1 及参数全部置灰" />
+                <figcaption class="figcap">图 3 · 推流进行中时输出页置灰（典型）</figcaption>
+              </figure>
+              <figure class="figure">
+                <img src="assets/07-obs-streaming-active.png" alt="OBS 主界面停止串流按钮高亮，状态栏显示码率" />
+                <figcaption class="figcap">图 4 · 「停止串流」亮起时编码器会被锁定</figcaption>
+              </figure>
+              <p><strong style="color:var(--text)">常见原因 2（本机踩过）：</strong>未开播（按钮为「开始直播」、计时 <code>00:00:00</code>）输出页仍置灰。旧安装/配置异常可导致此现象。</p>
+              <figure class="figure">
+                <img src="assets/10-obs-encoder-grayed-idle.png" alt="未开始直播时输出页编码器仍置灰" />
+                <figcaption class="figcap">图 4b · 未开播仍置灰（旧 OBS 30.0.4 实机现象）</figcaption>
+              </figure>
+              <figure class="figure">
+                <img src="assets/11-obs-stream-idle-multitrack.png" alt="直播页显示未推流，多轨视频未启用" />
+                <figcaption class="figcap">图 4c · 同会话未推流；多轨视频未勾选，仍无法解释置灰</figcaption>
+              </figure>
+              <div class="callout callout-ok">
+                <strong>实机有效修复</strong>
+                卸载 OBS 后安装<strong style="color:var(--text)">最新稳定版</strong>，输出页视频编码器可正常修改。也可先试：停掉一切输出 → 关闭多轨视频 → 新建配置文件（Profile）；仍灰再重装/升级。
+              </div>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary><span class="faq-q">06</span>为何 OBS 不断断连重连，服务器狂打错误？</summary>
+            <div class="faq-body">
+              <div class="badge-row">
+                <span class="badge badge-ok">H.264→ZLM 已通</span>
+                <span class="badge badge-bad">AV1→ZLM 仍断</span>
+                <span class="badge badge-ok">AV1→MediaMTX 已通</span>
+              </div>
+              <p><strong style="color:var(--text)">对照结论（已验证）：</strong>同一地址 <code>rtmp://127.0.0.1:1935/live/test</code>，用 <code>NVIDIA NVENC H.264</code> + AAC 推到 ZLM 后 ffplay 可播；换成 <code>NVIDIA NVENC AV1</code> 后 OBS 立即断连重连。说明推流 URL、端口、<code>enhanced=1</code>、网络与新版 OBS 均正常，问题在 <strong style="color:var(--text)">OBS AV1 E-RTMP ↔ 当前 ZLM AV1 解析</strong>。</p>
+              <p>换服务器后：同一 OBS 推到 <strong style="color:var(--text)">MediaMTX</strong>，日志为 <code>2 tracks (AV1, MPEG-4 Audio)</code>，配合 <code>ffplay -rtmp_enhanced_codecs av01,mp4a</code> 可完整拉流。见 <a href="#mediamtx">MediaMTX AV1</a>。</p>
+              <figure class="figure">
+                <img src="assets/12-obs-nvenc-h264-working.png" alt="OBS 输出页使用 NVIDIA NVENC H.264 且参数可编辑" />
+                <figcaption class="figcap">图 5a · 路径 B：NVENC H.264 配置（本机推拉已通）</figcaption>
+              </figure>
+              <figure class="figure">
+                <img src="assets/13-obs-encoder-list-av1.png" alt="OBS 视频编码器下拉列表含 NVIDIA NVENC AV1" />
+                <figcaption class="figcap">图 5b · 编码器列表中可选 NVIDIA NVENC AV1（ZLM 解析失败；MediaMTX 可收）</figcaption>
+              </figure>
+              <p>AV1→ZLM 失败时服务端日志关键证据：</p>
+              <ul>
+                <li><code>VpxRtmpDecoder::inputRtmp</code> — <code>Assertion failed: (size &gt; 3)</code></li>
+                <li><code>Malformed AV1 input: OBU size exceeds remaining data</code></li>
+                <li><code>aom_av1_color_config</code> assertion → RTMP 推流器断开</li>
+              </ul>
+              <figure class="figure">
+                <img src="assets/05-zlm-av1-rtmp-errors.png" alt="ZLMediaKit 控制台打印 AV1 RTMP 断言与 OBU 错误" />
+                <figcaption class="figcap">图 5 · ZLM 解析 AV1 RTMP 失败并断开推流器</figcaption>
+              </figure>
+              <figure class="figure">
+                <img src="assets/06-obs-reconnect-and-errors.png" alt="服务器错误日志与 OBS 已断开连接正在重新连接提示" />
+                <figcaption class="figcap">图 6 · OBS「已断开连接。正在重新连接...」对应服务端踢断</figcaption>
+              </figure>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="section" id="env">
+        <h2>环境清单</h2>
+        <p class="section-lead">对照你当前机器。测 H.264 用 ZLM；测 NVENC AV1 用 MediaMTX（本机无 Docker）。</p>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>ZLMediaKit（H.264 保底）</h3>
+            <dl class="kv">
+              <dt>目录</dt>
+              <dd>D:\soft\ZLMediaKit\ZLMediaKit</dd>
+              <dt>可执行文件</dt>
+              <dd>MediaServer.exe</dd>
+              <dt>配置</dt>
+              <dd>同目录 config.ini 自动加载（无需 -c）；[rtmp] enhanced=1 已确认</dd>
+              <dt>本机构建线索</dt>
+              <dd>Build 2026-03-09 · 启动日志已 Load codec: AV1（但 E-RTMP AV1 推流仍断言）</dd>
+            </dl>
+          </div>
+          <div class="panel">
+            <h3>OBS Studio</h3>
+            <dl class="kv">
+              <dt>版本</dt>
+              <dd>建议最新稳定版（旧 30.0.4 未开播也曾置灰；重装后已可改编码器）</dd>
+              <dt>服务</dt>
+              <dd>自定义...</dd>
+              <dt>服务器</dt>
+              <dd>rtmp://127.0.0.1:1935/live/test</dd>
+              <dt>AV1 目标编码器</dt>
+              <dd>NVIDIA NVENC AV1 + AAC → MediaMTX 已通</dd>
+              <dt>ZLM 已验证</dt>
+              <dd>NVIDIA NVENC H.264 + AAC → ffplay 可播</dd>
+            </dl>
+          </div>
+          <div class="panel">
+            <h3>MediaMTX（AV1 主路径）</h3>
+            <dl class="kv">
+              <dt>目录</dt>
+              <dd>D:\soft\mediamtx_v1.21.0</dd>
+              <dt>可执行文件</dt>
+              <dd>mediamtx.exe（单文件、无依赖、无需 Docker）</dd>
+              <dt>配置</dt>
+              <dd>同目录 mediamtx.yml；rtmp: true；rtmpEncryption 保持 &quot;no&quot;</dd>
+              <dt>下载</dt>
+              <dd>GitHub Releases · windows_amd64.zip</dd>
+              <dt>本机验证</dt>
+              <dd>v1.21.0 · OBS NVENC AV1 推流 + ffplay E-RTMP 拉流已通</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="setup">
+        <h2>分步搭建</h2>
+        <p class="section-lead">按顺序做。改编码器前务必先停止串流。</p>
+
+        <article class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>启动 MediaServer</h3>
+            <p>进入 <code>D:\soft\ZLMediaKit\ZLMediaKit</code>，双击 <code>MediaServer.exe</code>。确认控制台出现监听 <code>1935</code>、<code>80</code>，并有 <code>Load codec: AV1</code>。</p>
+            <div class="callout callout-info">
+              <strong>配置已自动生效</strong>
+              同目录 <code>config.ini</code> 会被默认加载，无需 <code>-c</code>。本机 <code>[rtmp] enhanced=1</code> 已开启；若你改过配置，保存后重启 MediaServer 即可。只有加载其它路径的配置时才用 <code>MediaServer.exe -c ...</code>。
+            </div>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>配置 OBS「直播」地址</h3>
+            <p>设置 → 直播 → 服务选「自定义...」，服务器填：</p>
+            <p><code>rtmp://127.0.0.1:1935/live/test</code></p>
+            <p>推流码可留空（已把流名写在 URL 末尾 <code>test</code>）。不要勾选身份认证（本地默认）。</p>
+            <figure class="figure">
+              <img src="assets/03-obs-stream-settings.png" alt="OBS 直播设置中的自定义 RTMP 服务器地址" />
+              <figcaption class="figcap">图 7 · OBS 直播页：自定义 RTMP 指向本机 1935 / live / test</figcaption>
+            </figure>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>配置「输出」编码器</h3>
+            <ol>
+              <li>若正在推流 / 录制 / 回放缓存 / 虚拟摄像机，先全部停掉。</li>
+              <li>设置 → 输出 → 输出模式选「高级」。</li>
+              <li>视频编码器：路径 A 选 <code>NVIDIA NVENC AV1</code>；路径 B 先选 H.264。</li>
+              <li>音频编码器：FFmpeg AAC。</li>
+              <li>建议先把码率降到 3000–6000 Kbps 做联调（高码率不是断连主因）。</li>
+            </ol>
+            <div class="callout callout-warn">
+              <strong>置灰排查</strong>
+              先停掉一切输出；仍灰（即使未开播）→ 新建配置文件或<strong>重装最新 OBS</strong>（本机已验证有效）。见图 3 / 4 / 4b。
+            </div>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>开始推流并观察双侧日志</h3>
+            <p>点「开始串流」。健康时应看到：OBS 码率稳定、掉帧接近 0；ZLM 识别到 <code>AV1</code> 或 <code>H264</code> 轨道且<strong>不再</strong>刷 assertion。</p>
+            <div class="callout callout-warn">
+              <strong>若再次出现图 5 / 图 6</strong>
+              说明当前 ZLM 构建对 OBS 的 AV1 E-RTMP 封装仍不兼容。立刻改走路径 B（H.264）验证链路，AV1 单独作为兼容性课题。
+            </div>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h3>拉流试播</h3>
+            <p>推流稳定后可用以下方式验证（任选）：</p>
+            <ul>
+              <li>浏览器访问 ZLM 默认站点 <code>http://127.0.0.1/</code>，在播放页填入流 <code>live/test</code></li>
+              <li>HTTP-FLV（常见）：<code>http://127.0.0.1/live/test.live.flv</code></li>
+              <li>VLC / ffplay 打开上述 URL 或 RTSP：<code>rtsp://127.0.0.1:554/live/test</code></li>
+            </ul>
+            <p>注意：部分播放器对 AV1 + FLV/TS 支持不完整；若路径 A 推流日志已干净但播不出，优先换支持 AV1 的播放端，或用路径 B 确认播放链路。测 AV1 完整推拉请改用下一节 MediaMTX。</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="mediamtx">
+        <h2>MediaMTX · NVENC AV1（已通）</h2>
+        <p class="section-lead">
+          纯 Windows、不装 Docker 时，开源服务端里优先用 MediaMTX：独立 exe、官方支持 Enhanced RTMP AV1。
+          本机 v1.21.0 已验证 OBS → RTMP → 拉流全链路。
+        </p>
+
+        <div class="callout callout-ok">
+          <strong>为何换 MediaMTX？</strong>
+          ZLM 最新 Windows 包仍在 <code>VpxRtmp.cpp</code> 对 AV1 CodedFrames 断言失败。
+          SRS / OvenMediaEngine 虽支持 E-RTMP，但缺少易用的 Windows 原生包或依赖 Docker。
+          MediaMTX 提供 <code>mediamtx_*_windows_amd64.zip</code>，解压即跑。
+        </div>
+
+        <article class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>下载并启动</h3>
+            <ol>
+              <li>打开 <a href="https://github.com/bluenviron/mediamtx/releases" target="_blank" rel="noopener">GitHub Releases</a>，下载 <code>mediamtx_v*_windows_amd64.zip</code>。</li>
+              <li>解压到例如 <code>D:\soft\mediamtx_v1.21.0</code>。</li>
+              <li>双击 <code>mediamtx.exe</code>（会加载同目录 <code>mediamtx.yml</code>）。</li>
+              <li>确认日志出现 RTMP 监听 <code>:1935</code>（以及 RTSP 8554 / HLS 8888 等）。</li>
+            </ol>
+            <div class="callout callout-info">
+              <strong>rtmpEncryption 不用改</strong>
+              保持 <code>rtmpEncryption: &quot;no&quot;</code>。它只控制是否启用 RTMPS，与 AV1 是否下发无关。
+              改成 <code>strict</code> 会强制加密，本地 <code>rtmp://</code> 推拉反而会挂。
+            </div>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>OBS 推 NVENC AV1</h3>
+            <p>先<strong style="color:var(--text)">关掉 ZLM 的 MediaServer</strong>（避免抢占 1935），再推：</p>
+            <ul>
+              <li>服务：自定义...</li>
+              <li>服务器：<code>rtmp://127.0.0.1:1935/live/test</code></li>
+              <li>视频编码器：<code>NVIDIA NVENC AV1</code></li>
+              <li>音频编码器：FFmpeg AAC</li>
+            </ul>
+            <p>健康日志示例：</p>
+            <p><code>is publishing to path 'live/test', 2 tracks (AV1, MPEG-4 Audio)</code></p>
+            <p><code>stream is available and online</code></p>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>拉流（必须声明 E-RTMP 编解码）</h3>
+            <p>若直接 <code>ffplay rtmp://...</code>，会出现<strong style="color:var(--text)">只有声音、画面黑</strong>。服务端日志会写：</p>
+            <p><code>WAR [RTMP] ... skipping track 1 (AV1)</code></p>
+            <p><code>is reading ... 1 track (MPEG-4 Audio)</code></p>
+            <p>视频轨仍在服务器上，只是普通 RTMP 客户端未协商 <code>av01</code>，MediaMTX 主动跳过。正确命令（本机已跑通）：</p>
+            <p><code>ffplay -rtmp_enhanced_codecs av01,mp4a rtmp://127.0.0.1:1935/live/test</code></p>
+            <p>备选拉流：</p>
+            <ul>
+              <li>RTSP：<code>ffplay rtsp://127.0.0.1:8554/live/test</code></li>
+              <li>WebRTC 预览：浏览器打开 <code>http://127.0.0.1:8889/live/test</code>（可能无 AAC 音频）</li>
+              <li>HLS：<code>http://127.0.0.1:8888/live/test/index.m3u8</code>（mpv / VLC）</li>
+            </ul>
+          </div>
+        </article>
+
+        <div class="flow" aria-label="MediaMTX AV1 数据流">
+          <span>OBS NVENC AV1</span>
+          <i>→</i>
+          <span>E-RTMP :1935</span>
+          <i>→</i>
+          <span>MediaMTX</span>
+          <i>→</i>
+          <span>ffplay + av01</span>
+        </div>
+      </section>
+
+      <section class="section" id="protocol">
+        <h2>协议说明</h2>
+        <p class="section-lead">编码能力 ≠ 某客户端在某封装下一定能用。对照下表选择路径。</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>组合</th>
+                <th>结论</th>
+                <th>本教程建议</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>传统 RTMP + AV1</td>
+                <td>不支持</td>
+                <td>不要用</td>
+              </tr>
+              <tr>
+                <td>Enhanced RTMP + NVENC AV1 → ZLM</td>
+                <td>协议层支持；本机构建解析断言失败</td>
+                <td>路径 A（已知失败）</td>
+              </tr>
+              <tr>
+                <td>Enhanced RTMP + NVENC AV1 → MediaMTX</td>
+                <td>本机已通（拉流需 -rtmp_enhanced_codecs）</td>
+                <td>路径 C（AV1 推荐）</td>
+              </tr>
+              <tr>
+                <td>RTMP + H.264/AAC → ZLM</td>
+                <td>成熟稳定</td>
+                <td>路径 B（保底）</td>
+              </tr>
+              <tr>
+                <td>OBS 原生 SRT + AV1</td>
+                <td>不可行：OBS=MPEG-TS 无 AV1；ZLM SRT 只收 TS；AV1-in-TS 未成熟</td>
+                <td>不要用</td>
+              </tr>
+              <tr>
+                <td>OBS SRT + H.264</td>
+                <td>可行（TS 载荷）</td>
+                <td>测 SRT 时用；地址见 Q4</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-warn">
+          <strong>OBS 无法向 MediaServer 推 AV1 的 SRT 流</strong>
+          想推 AV1 请用 MediaMTX + Enhanced RTMP（路径 C）；ZLM 稳定推拉请用路径 B（H.264 RTMP）。
+          OBS 直播输出推 SRT 到 ZLM 易踩 <code>#</code> / 编码两难：编码则 OBS「连接失败」，未编码则可能 ZLM <code>stream id not vaild</code>。
+          SRT 实测可用路径：<strong style="color:var(--text)">ffmpeg + 未编码</strong>
+          <code>srt://127.0.0.1:9000?streamid=#!::r=live/test,m=publish</code>。
+        </div>
+
+        <div class="flow" aria-label="推荐数据流">
+          <span>OBS NVENC AV1</span>
+          <i>→</i>
+          <span>E-RTMP :1935</span>
+          <i>→</i>
+          <span>MediaMTX</span>
+          <i>→</i>
+          <span>ffplay + av01</span>
+        </div>
+      </section>
+
+      <section class="section" id="paths">
+        <h2>验证路径 A / B / C</h2>
+        <p class="section-lead">本机：路径 B（ZLM+H.264）成功；路径 A（ZLM+AV1）仍断言断连；路径 C（MediaMTX+AV1）已通。</p>
+        <div class="path-grid">
+          <div class="panel path-a">
+            <h3>路径 A · ZLM + AV1 <span class="badge badge-bad">仍断连</span></h3>
+            <ul class="check">
+              <li>确认同目录 config 已自动加载，且 <code>enhanced=1</code>（本机已是）</li>
+              <li>输出编码器：NVIDIA NVENC AV1 + AAC</li>
+              <li>服务器：<code>rtmp://127.0.0.1:1935/live/test</code></li>
+              <li>现象：OBS 断连重连；ZLM 出现 assertion / OBU malformed</li>
+            </ul>
+          </div>
+          <div class="panel path-b">
+            <h3>路径 B · ZLM + H.264 <span class="badge badge-ok">已通过</span></h3>
+            <ul class="check">
+              <li>编码器：NVIDIA NVENC H.264（或 x264）+ AAC</li>
+              <li>同样推到 <code>live/test</code></li>
+              <li>ZLM 日志干净，OBS 不再断连</li>
+              <li>ffplay 可正常拉流播放（本机已确认）</li>
+            </ul>
+          </div>
+          <div class="panel path-c">
+            <h3>路径 C · MediaMTX + AV1 <span class="badge badge-ok">已通过</span></h3>
+            <ul class="check">
+              <li>Windows zip：<code>mediamtx.exe</code>，无需 Docker</li>
+              <li>OBS：NVENC AV1 → <code>rtmp://127.0.0.1:1935/live/test</code></li>
+              <li>日志：<code>2 tracks (AV1, MPEG-4 Audio)</code> online</li>
+              <li>拉流：<code>ffplay -rtmp_enhanced_codecs av01,mp4a ...</code>（已跑通）</li>
+              <li>注意：裸 ffplay 会 skip AV1，只剩音频</li>
+            </ul>
+          </div>
+        </div>
+        <div class="callout callout-ok">
+          <strong>排错优先级</strong>
+          ① 编码器可改 → ② ZLM H.264 证链路（已完成）→ ③ ZLM AV1 仍失败则换 MediaMTX → ④ 拉流务必带 <code>-rtmp_enhanced_codecs</code>。
+        </div>
+      </section>
+
+      <section class="section" id="av1-next">
+        <h2>AV1 仍失败时（固定四步）</h2>
+        <p class="section-lead">在路径 B 已通、路径 A（ZLM）仍失败时，按顺序做。路径 C 已通则可跳过。</p>
+
+        <article class="step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>收紧 OBS AV1 参数</h3>
+            <p>选 <code>NVIDIA NVENC AV1</code> 后设置：关键帧间隔 <code>2 s</code>、最大 B 帧 <code>0</code>、关闭 Look-ahead、预设改更快（如 P1/P3）、码率先 <code>4000 Kbps</code>。再推一次，看是否仍断言。</p>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>对照测 NVENC HEVC（仅针对 ZLM）</h3>
+            <p>同一地址推 <code>NVIDIA NVENC HEVC</code>：若 HEVC 通而 AV1 不通 → 锁定为 AV1 码流/解析问题；若 HEVC 也断 → Enhanced RTMP 整体兼容问题。</p>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>换 MediaMTX（推荐，本机已通）</h3>
+            <p>不要继续死磕同一版 ZLM Windows 包。下载 MediaMTX Windows zip，按 <a href="#mediamtx">MediaMTX AV1</a> 推拉。拉流必须带 <code>-rtmp_enhanced_codecs av01,mp4a</code>。</p>
+          </div>
+        </article>
+
+        <article class="step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>ZLM 侧生产回退 H.264</h3>
+            <p>若必须继续用 ZLMediaKit：保持路径 B；将 AV1 记为「当前 ZLM 构建与 OBS NVENC AV1 E-RTMP 已知不兼容」，待官方修复后再测。</p>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="checklist">
+        <h2>自测清单</h2>
+        <p class="section-lead">勾选本机已完成项。</p>
+        <div class="panel">
+          <ul class="check">
+            <li>MediaServer 可启动，日志含 AV1 与端口 1935</li>
+            <li>同目录 <code>config.ini</code> 自动加载（无需 -c）；<code>enhanced=1</code> 已确认</li>
+            <li>输出页编码器可编辑（最新 OBS）</li>
+            <li>路径 B（ZLM + H.264）推拉通 + ffplay 可播 — <strong style="color:var(--ok)">已验证</strong></li>
+            <li>路径 A（ZLM + AV1）仍断连 / 图 5·6 断言 — <strong style="color:var(--rose)">已复现</strong></li>
+            <li>路径 C（MediaMTX + AV1）推流 online + <code>ffplay -rtmp_enhanced_codecs av01,mp4a</code> — <strong style="color:var(--ok)">已验证</strong></li>
+            <li>已确认裸 ffplay 会 skip AV1 只剩音频；与 <code>rtmpEncryption</code> 无关</li>
+            <li>已确认 OBS→ZLM 的 AV1 SRT 不可行；测 SRT 仅用 H.264</li>
+          </ul>
+        </div>
+        <p class="footer-note">
+          文档与截图基于 2026-09-17～18 本地实测。规格：
+          <code>docs/superpowers/specs/2026-09-17-obs-av1-zlmediakit-setup-design.md</code>
+        </p>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

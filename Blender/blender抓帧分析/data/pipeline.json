@@ -1,0 +1,4159 @@
+{
+  "case": "dmi",
+  "rdc": "dmi.rdc",
+  "mode": "blender_gl",
+  "opaque": false,
+  "driver": "OpenGL",
+  "app": "Blender",
+  "thumbnail": {
+    "width": 2048,
+    "height": 1204
+  },
+  "headline": "Blender OpenGL UI 合成帧：4 个离屏 Pass、68 次 Draw、10 次 Blit → SwapBuffers。缩略图里的 3D 轿车来自 **Pass「视口色缓冲合成」**：采样 Viewport.Color16F, Viewport.ColorSRGB（抓帧前 Initial Contents）用 TRIANGLE_STRIP 贴到 Backbuffer，本帧不画 mesh。其余步骤是 UI 离屏 Draw + Blit；Present 只提交。 混合几乎全是 SrcOver（SRC_ALPHA / ONE_MINUS_SRC_ALPHA）。",
+  "blendStates": [
+    {
+      "blendEnable": true,
+      "srcBlend": "SRC_ALPHA",
+      "destBlend": "INV_SRC_ALPHA",
+      "srcBlendAlpha": "ONE",
+      "destBlendAlpha": "INV_SRC_ALPHA",
+      "blendOp": "ADD",
+      "blendOpAlpha": "ADD",
+      "name": "SrcOver",
+      "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)",
+      "id": 1
+    },
+    {
+      "blendEnable": false,
+      "srcBlend": "SRC_ALPHA",
+      "destBlend": "INV_SRC_ALPHA",
+      "srcBlendAlpha": "ONE",
+      "destBlendAlpha": "INV_SRC_ALPHA",
+      "blendOp": "ADD",
+      "blendOpAlpha": "ADD",
+      "name": "Replace",
+      "colorFormula": "out = src  (blend disabled, replace)",
+      "alphaFormula": "out.a = src.a",
+      "id": 2
+    },
+    {
+      "blendEnable": true,
+      "srcBlend": "ONE",
+      "destBlend": "INV_SRC_ALPHA",
+      "srcBlendAlpha": "ONE",
+      "destBlendAlpha": "INV_SRC_ALPHA",
+      "blendOp": "ADD",
+      "blendOpAlpha": "ADD",
+      "name": "PremulOver",
+      "colorFormula": "out.rgb = src.rgb * 1 + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)",
+      "id": 3
+    }
+  ],
+  "textures": [
+    {
+      "id": 1355,
+      "width": 451,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "name": "Tex.451x38",
+      "usage": "texture"
+    },
+    {
+      "id": 1361,
+      "width": 451,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "name": "Tex.451x38",
+      "usage": "texture"
+    },
+    {
+      "id": 1353,
+      "width": 488,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "name": "Tex.488x38",
+      "usage": "texture"
+    },
+    {
+      "id": 1349,
+      "width": 2072,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "name": "UI.Header.2072x38",
+      "usage": "texture"
+    },
+    {
+      "id": 1367,
+      "width": 2098,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "name": "UI.Header.2098x38",
+      "usage": "texture"
+    },
+    {
+      "id": 1371,
+      "width": 2098,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "name": "UI.Header.2098x38",
+      "usage": "texture"
+    },
+    {
+      "id": 1374,
+      "width": 2098,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "name": "UI.Header.2098x38",
+      "usage": "texture"
+    },
+    {
+      "id": 2321,
+      "width": 2560,
+      "height": 34,
+      "format": "GL_RGBA8",
+      "name": "UI.Header.2560x34",
+      "usage": "texture"
+    },
+    {
+      "id": 1352,
+      "width": 32768,
+      "height": 1,
+      "format": "GL_R8",
+      "name": "UI.Header.32768x1",
+      "usage": "texture"
+    },
+    {
+      "id": 1373,
+      "width": 32768,
+      "height": 2,
+      "format": "GL_R8",
+      "name": "UI.Header.32768x2",
+      "usage": "texture"
+    },
+    {
+      "id": 1359,
+      "width": 408,
+      "height": 1127,
+      "format": "GL_RGBA8",
+      "name": "UI.Panel.408x1127",
+      "usage": "texture"
+    },
+    {
+      "id": 1364,
+      "width": 451,
+      "height": 224,
+      "format": "GL_RGBA8",
+      "name": "UI.Panel.451x224",
+      "usage": "texture"
+    },
+    {
+      "id": 1357,
+      "width": 43,
+      "height": 1127,
+      "format": "GL_RGBA8",
+      "name": "UI.Sidebar.43x1127",
+      "usage": "texture"
+    },
+    {
+      "id": 1376,
+      "width": 84,
+      "height": 1249,
+      "format": "GL_RGBA8",
+      "name": "UI.Sidebar.84x1249",
+      "usage": "texture"
+    },
+    {
+      "id": 1388,
+      "width": 2098,
+      "height": 1325,
+      "format": "GL_RGBA16F",
+      "name": "Viewport.Color16F",
+      "usage": "texture"
+    },
+    {
+      "id": 1389,
+      "width": 2098,
+      "height": 1325,
+      "format": "GL_SRGB8_ALPHA8",
+      "name": "Viewport.ColorSRGB",
+      "usage": "texture"
+    },
+    {
+      "id": 1369,
+      "width": 2098,
+      "height": 64,
+      "format": "GL_RGBA8",
+      "name": "Viewport.Header.2098x64",
+      "usage": "texture"
+    }
+  ],
+  "fbos": [
+    {
+      "id": 1350,
+      "name": "FBO1350(UI.Header.2072x38)",
+      "colorTex": 1349,
+      "width": 2072,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "texName": "UI.Header.2072x38"
+    },
+    {
+      "id": 1354,
+      "name": "FBO1354(Tex.488x38)",
+      "colorTex": 1353,
+      "width": 488,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "texName": "Tex.488x38"
+    },
+    {
+      "id": 1356,
+      "name": "FBO1356(Tex.451x38)",
+      "colorTex": 1355,
+      "width": 451,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "texName": "Tex.451x38"
+    },
+    {
+      "id": 1358,
+      "name": "FBO1358(UI.Sidebar.43x1127)",
+      "colorTex": 1357,
+      "width": 43,
+      "height": 1127,
+      "format": "GL_RGBA8",
+      "texName": "UI.Sidebar.43x1127"
+    },
+    {
+      "id": 1360,
+      "name": "FBO1360(UI.Panel.408x1127)",
+      "colorTex": 1359,
+      "width": 408,
+      "height": 1127,
+      "format": "GL_RGBA8",
+      "texName": "UI.Panel.408x1127"
+    },
+    {
+      "id": 1362,
+      "name": "FBO1362(Tex.451x38)",
+      "colorTex": 1361,
+      "width": 451,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "texName": "Tex.451x38"
+    },
+    {
+      "id": 1365,
+      "name": "FBO1365(UI.Panel.451x224)",
+      "colorTex": 1364,
+      "width": 451,
+      "height": 224,
+      "format": "GL_RGBA8",
+      "texName": "UI.Panel.451x224"
+    },
+    {
+      "id": 1368,
+      "name": "FBO1368(UI.Header.2098x38)",
+      "colorTex": 1367,
+      "width": 2098,
+      "height": 38,
+      "format": "GL_RGBA8",
+      "texName": "UI.Header.2098x38"
+    },
+    {
+      "id": 1370,
+      "name": "FBO1370(Viewport.Header.2098x64)",
+      "colorTex": 1369,
+      "width": 2098,
+      "height": 64,
+      "format": "GL_RGBA8",
+      "texName": "Viewport.Header.2098x64"
+    },
+    {
+      "id": 2322,
+      "name": "FBO2322(UI.Header.2560x34)",
+      "colorTex": 2321,
+      "width": 2560,
+      "height": 34,
+      "format": "GL_RGBA8",
+      "texName": "UI.Header.2560x34"
+    }
+  ],
+  "draws": [
+    {
+      "seq": 559,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716862791907",
+      "duration": "162",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1362,
+      "destName": "FBO1362(451x38)",
+      "program": 0,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 38.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_toolbar",
+      "role": "ui_toolbar",
+      "title": "UI 工具条",
+      "summary": "FBO=FBO1362(451x38) program=0 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 563,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716862793010",
+      "duration": "40",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1362,
+      "destName": "FBO1362(451x38)",
+      "program": 0,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 38.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_toolbar",
+      "role": "ui_toolbar",
+      "title": "UI 工具条",
+      "summary": "FBO=FBO1362(451x38) program=0 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 567,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716862793845",
+      "duration": "20",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1362,
+      "destName": "FBO1362(451x38)",
+      "program": 0,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 38.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_toolbar",
+      "role": "ui_toolbar",
+      "title": "UI 工具条",
+      "summary": "FBO=FBO1362(451x38) program=0 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 580,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716862795169",
+      "duration": "81",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 3,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1362,
+      "destName": "FBO1362(451x38)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 38.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_toolbar",
+      "role": "ui_toolbar",
+      "title": "UI 工具条",
+      "summary": "FBO=FBO1362(451x38) program=616 DrawArraysInstancedBaseInstance count=4 inst=3；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 589,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716862796133",
+      "duration": "32",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 2,
+      "indexCount": 18,
+      "instanced": true,
+      "fbo": 1362,
+      "destName": "FBO1362(451x38)",
+      "program": 630,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 38.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_toolbar",
+      "role": "ui_toolbar",
+      "title": "UI 工具条",
+      "summary": "FBO=FBO1362(451x38) program=630 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=2；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 602,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716862797033",
+      "duration": "30",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 2,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1362,
+      "destName": "FBO1362(451x38)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 38.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_toolbar",
+      "role": "ui_toolbar",
+      "title": "UI 工具条",
+      "summary": "FBO=FBO1362(451x38) program=616 DrawArraysInstancedBaseInstance count=4 inst=2；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 612,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716862797945",
+      "duration": "26",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1362,
+      "destName": "FBO1362(451x38)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 38.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_toolbar",
+      "role": "ui_toolbar",
+      "title": "UI 工具条",
+      "summary": "FBO=FBO1362(451x38) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 646,
+      "api": "glDrawArrays",
+      "timestamp": "8716863107924",
+      "duration": "4880",
+      "mode": "GL_TRIANGLES",
+      "count": 48,
+      "instanceCount": 1,
+      "indexCount": 48,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 614,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": false,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "Replace",
+        "colorFormula": "out = src  (blend disabled, replace)",
+        "alphaFormula": "out.a = src.a"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=614 DrawArrays count=48 inst=1；blend=Replace (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 655,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863114176",
+      "duration": "106",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 658,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863115012",
+      "duration": "23",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 661,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863115742",
+      "duration": "18",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 679,
+      "api": "glDrawArrays",
+      "timestamp": "8716863117082",
+      "duration": "4164",
+      "mode": "GL_LINES",
+      "count": 2,
+      "instanceCount": 1,
+      "indexCount": 2,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 629,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=629 DrawArrays count=2 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 688,
+      "api": "glDrawArrays",
+      "timestamp": "8716863122331",
+      "duration": "3844",
+      "mode": "GL_LINES",
+      "count": 2,
+      "instanceCount": 1,
+      "indexCount": 2,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 629,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=629 DrawArrays count=2 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 701,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863127441",
+      "duration": "86",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 711,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863128457",
+      "duration": "30",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 10,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=10；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 721,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863129280",
+      "duration": "24",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 731,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863130089",
+      "duration": "21",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 741,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863130875",
+      "duration": "22",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 10,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=10；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 751,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863131659",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 761,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863132443",
+      "duration": "21",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 12,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=12；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 771,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863133270",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 781,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863134028",
+      "duration": "21",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 9,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=9；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 791,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863134781",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 801,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863135546",
+      "duration": "19",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 811,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863136358",
+      "duration": "21",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 9,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=9；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 821,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863137094",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 829,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863137870",
+      "duration": "37",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 832,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863138577",
+      "duration": "17",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 845,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863139359",
+      "duration": "22",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 855,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863140114",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 6,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=6；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 865,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863140866",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 875,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863141596",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 885,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863142362",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 8,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=8；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 895,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863143113",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 905,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863143855",
+      "duration": "19",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 915,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863144596",
+      "duration": "21",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 8,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=8；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 925,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863145354",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 939,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863146666",
+      "duration": "27",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 24,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=616 DrawArraysInstancedBaseInstance count=4 inst=24；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 947,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863147846",
+      "duration": "22",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 950,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863148543",
+      "duration": "17",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 954,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863149251",
+      "duration": "17",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 1365,
+      "destName": "FBO1365(451x224)",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "ui_panel",
+      "role": "ui_panel",
+      "title": "UI 面板（属性/大纲等）",
+      "summary": "FBO=FBO1365(451x224) program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 990,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863152554",
+      "duration": "48",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 2322,
+      "destName": "FBO2322(2560x34)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 34.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_header",
+      "role": "ui_header",
+      "title": "UI 顶栏 / 菜单条",
+      "summary": "FBO=FBO2322(2560x34) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1000,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863153361",
+      "duration": "27",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 4,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 2322,
+      "destName": "FBO2322(2560x34)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 34.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_header",
+      "role": "ui_header",
+      "title": "UI 顶栏 / 菜单条",
+      "summary": "FBO=FBO2322(2560x34) program=616 DrawArraysInstancedBaseInstance count=4 inst=4；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1010,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863154147",
+      "duration": "23",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 2322,
+      "destName": "FBO2322(2560x34)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 34.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_header",
+      "role": "ui_header",
+      "title": "UI 顶栏 / 菜单条",
+      "summary": "FBO=FBO2322(2560x34) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1020,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863154898",
+      "duration": "377",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 8,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 2322,
+      "destName": "FBO2322(2560x34)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 34.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_header",
+      "role": "ui_header",
+      "title": "UI 顶栏 / 菜单条",
+      "summary": "FBO=FBO2322(2560x34) program=616 DrawArraysInstancedBaseInstance count=4 inst=8；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1030,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863156073",
+      "duration": "27",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 2322,
+      "destName": "FBO2322(2560x34)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 34.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_header",
+      "role": "ui_header",
+      "title": "UI 顶栏 / 菜单条",
+      "summary": "FBO=FBO2322(2560x34) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1040,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863156830",
+      "duration": "20",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 10,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 2322,
+      "destName": "FBO2322(2560x34)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 34.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_header",
+      "role": "ui_header",
+      "title": "UI 顶栏 / 菜单条",
+      "summary": "FBO=FBO2322(2560x34) program=616 DrawArraysInstancedBaseInstance count=4 inst=10；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1050,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863157623",
+      "duration": "19",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 2322,
+      "destName": "FBO2322(2560x34)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 34.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1373,
+          "resourceName": "UI.Header.32768x2"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x2"
+      ],
+      "region": "ui_header",
+      "role": "ui_header",
+      "title": "UI 顶栏 / 菜单条",
+      "summary": "FBO=FBO2322(2560x34) program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1060,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863158397",
+      "duration": "21",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 12,
+      "indexCount": 4,
+      "instanced": true,
+      "fbo": 2322,
+      "destName": "FBO2322(2560x34)",
+      "program": 616,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 34.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "ui_header",
+      "role": "ui_header",
+      "title": "UI 顶栏 / 菜单条",
+      "summary": "FBO=FBO2322(2560x34) program=616 DrawArraysInstancedBaseInstance count=4 inst=12；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1130,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863160906",
+      "duration": "73",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 1204,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": false,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "Replace",
+        "colorFormula": "out = src  (blend disabled, replace)",
+        "alphaFormula": "out.a = src.a"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1388,
+          "resourceName": "Viewport.Color16F"
+        },
+        {
+          "resourceId": 1389,
+          "resourceName": "Viewport.ColorSRGB"
+        }
+      ],
+      "sourceNames": [
+        "Viewport.Color16F",
+        "Viewport.ColorSRGB"
+      ],
+      "region": "backbuffer",
+      "role": "viewport_composite",
+      "title": "视口色缓冲合成（3D 画面）",
+      "summary": "采样视口色缓冲 Viewport.Color16F + Viewport.ColorSRGB → Backbuffer（program=1204，TRIANGLE_STRIP×4）；Blend 关闭（Replace）。本帧不画 mesh，3D 画面来自抓帧前 Initial Contents。"
+    },
+    {
+      "seq": 1156,
+      "api": "glDrawArrays",
+      "timestamp": "8716863162152",
+      "duration": "3503",
+      "mode": "GL_TRIANGLES",
+      "count": 3,
+      "instanceCount": 1,
+      "indexCount": 3,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 614,
+      "viewport": {
+        "x": 3.0,
+        "y": 35.0,
+        "width": 2098.0,
+        "height": 64.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer_partial",
+      "role": "backbuffer_partial",
+      "title": "Backbuffer 局部绘制",
+      "summary": "FBO=Backbuffer program=614 DrawArrays count=3 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1163,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863166474",
+      "duration": "52",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 615,
+      "viewport": {
+        "x": 3.0,
+        "y": 35.0,
+        "width": 2098.0,
+        "height": 64.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer_partial",
+      "role": "backbuffer_partial",
+      "title": "Backbuffer 局部绘制",
+      "summary": "FBO=Backbuffer program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1166,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863167177",
+      "duration": "18",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 615,
+      "viewport": {
+        "x": 3.0,
+        "y": 35.0,
+        "width": 2098.0,
+        "height": 64.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer_partial",
+      "role": "backbuffer_partial",
+      "title": "Backbuffer 局部绘制",
+      "summary": "FBO=Backbuffer program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1179,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863168045",
+      "duration": "38",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 616,
+      "viewport": {
+        "x": 3.0,
+        "y": 35.0,
+        "width": 2098.0,
+        "height": 64.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1352,
+          "resourceName": "UI.Header.32768x1"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.32768x1"
+      ],
+      "region": "backbuffer_partial",
+      "role": "backbuffer_partial",
+      "title": "Backbuffer 局部绘制",
+      "summary": "FBO=Backbuffer program=616 DrawArraysInstancedBaseInstance count=4 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1194,
+      "api": "glDrawArrays",
+      "timestamp": "8716863169080",
+      "duration": "3110",
+      "mode": "GL_TRIANGLES",
+      "count": 3,
+      "instanceCount": 1,
+      "indexCount": 3,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 614,
+      "viewport": {
+        "x": 3.0,
+        "y": 35.0,
+        "width": 2098.0,
+        "height": 64.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer_partial",
+      "role": "backbuffer_partial",
+      "title": "Backbuffer 局部绘制",
+      "summary": "FBO=Backbuffer program=614 DrawArrays count=3 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1202,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863173005",
+      "duration": "40",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 615,
+      "viewport": {
+        "x": 3.0,
+        "y": 35.0,
+        "width": 2098.0,
+        "height": 64.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer_partial",
+      "role": "backbuffer_partial",
+      "title": "Backbuffer 局部绘制",
+      "summary": "FBO=Backbuffer program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1206,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863173679",
+      "duration": "17",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 615,
+      "viewport": {
+        "x": 3.0,
+        "y": 35.0,
+        "width": 2098.0,
+        "height": 64.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer_partial",
+      "role": "backbuffer_partial",
+      "title": "Backbuffer 局部绘制",
+      "summary": "FBO=Backbuffer program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1222,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863174549",
+      "duration": "76",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 650,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "ONE",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "PremulOver",
+        "colorFormula": "out.rgb = src.rgb * 1 + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1371,
+          "resourceName": "UI.Header.2098x38"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.2098x38"
+      ],
+      "region": "backbuffer",
+      "role": "ui_overlay",
+      "title": "UI Overlay（光标/装饰）",
+      "summary": "FBO=Backbuffer program=650 DrawArraysInstancedBaseInstance count=4 inst=1；blend=PremulOver (ONE/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1229,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863175296",
+      "duration": "30",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 650,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "ONE",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "PremulOver",
+        "colorFormula": "out.rgb = src.rgb * 1 + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1374,
+          "resourceName": "UI.Header.2098x38"
+        }
+      ],
+      "sourceNames": [
+        "UI.Header.2098x38"
+      ],
+      "region": "backbuffer",
+      "role": "ui_overlay",
+      "title": "UI Overlay（光标/装饰）",
+      "summary": "FBO=Backbuffer program=650 DrawArraysInstancedBaseInstance count=4 inst=1；blend=PremulOver (ONE/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1236,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863175963",
+      "duration": "22",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 4,
+      "instanceCount": 1,
+      "indexCount": 4,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 650,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "ONE",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "PremulOver",
+        "colorFormula": "out.rgb = src.rgb * 1 + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [
+        {
+          "resourceId": 1376,
+          "resourceName": "UI.Sidebar.84x1249"
+        }
+      ],
+      "sourceNames": [
+        "UI.Sidebar.84x1249"
+      ],
+      "region": "backbuffer",
+      "role": "ui_overlay",
+      "title": "UI Overlay（光标/装饰）",
+      "summary": "FBO=Backbuffer program=650 DrawArraysInstancedBaseInstance count=4 inst=1；blend=PremulOver (ONE/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1253,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863176732",
+      "duration": "32",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 26,
+      "instanceCount": 1,
+      "indexCount": 26,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 652,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer",
+      "role": "ui_overlay",
+      "title": "UI Overlay（光标/装饰）",
+      "summary": "FBO=Backbuffer program=652 DrawArraysInstancedBaseInstance count=26 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1256,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863177380",
+      "duration": "16",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 26,
+      "instanceCount": 1,
+      "indexCount": 26,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 652,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer",
+      "role": "ui_overlay",
+      "title": "UI Overlay（光标/装饰）",
+      "summary": "FBO=Backbuffer program=652 DrawArraysInstancedBaseInstance count=26 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1259,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863178008",
+      "duration": "15",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 26,
+      "instanceCount": 1,
+      "indexCount": 26,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 652,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer",
+      "role": "ui_overlay",
+      "title": "UI Overlay（光标/装饰）",
+      "summary": "FBO=Backbuffer program=652 DrawArraysInstancedBaseInstance count=26 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1262,
+      "api": "glDrawArraysInstancedBaseInstance",
+      "timestamp": "8716863178637",
+      "duration": "15",
+      "mode": "GL_TRIANGLE_STRIP",
+      "count": 26,
+      "instanceCount": 1,
+      "indexCount": 26,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 652,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer",
+      "role": "ui_overlay",
+      "title": "UI Overlay（光标/装饰）",
+      "summary": "FBO=Backbuffer program=652 DrawArraysInstancedBaseInstance count=26 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1268,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863179306",
+      "duration": "17",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer",
+      "role": "composite",
+      "title": "全屏合成",
+      "summary": "FBO=Backbuffer program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1271,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863179935",
+      "duration": "15",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer",
+      "role": "composite",
+      "title": "全屏合成",
+      "summary": "FBO=Backbuffer program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1274,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863180542",
+      "duration": "15",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer",
+      "role": "composite",
+      "title": "全屏合成",
+      "summary": "FBO=Backbuffer program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    },
+    {
+      "seq": 1277,
+      "api": "glDrawElementsInstancedBaseVertexBaseInstance",
+      "timestamp": "8716863181172",
+      "duration": "14",
+      "mode": "GL_TRIANGLES",
+      "count": 18,
+      "instanceCount": 1,
+      "indexCount": 18,
+      "instanced": false,
+      "fbo": 0,
+      "destName": "Backbuffer",
+      "program": 615,
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "blendId": 0,
+      "sources": [],
+      "sourceNames": [],
+      "region": "backbuffer",
+      "role": "composite",
+      "title": "全屏合成",
+      "summary": "FBO=Backbuffer program=615 DrawElementsInstancedBaseVertexBaseInstance count=18 inst=1；blend=SrcOver (SRC_ALPHA/INV_SRC_ALPHA)"
+    }
+  ],
+  "clears": [
+    {
+      "seq": 547,
+      "api": "glClearBufferfv",
+      "timestamp": "8716862787178",
+      "duration": "337",
+      "fbo": 1362,
+      "targetName": "FBO1362(451x38)",
+      "color": [
+        0.1568627506494522,
+        0.1568627506494522,
+        0.1568627506494522,
+        1.0
+      ],
+      "buffer": "GL_COLOR"
+    },
+    {
+      "seq": 630,
+      "api": "glClearBufferfv",
+      "timestamp": "8716862799194",
+      "duration": "90",
+      "fbo": 1365,
+      "targetName": "FBO1365(451x224)",
+      "color": [
+        0.1568627506494522,
+        0.1568627506494522,
+        0.1568627506494522,
+        1.0
+      ],
+      "buffer": "GL_COLOR"
+    },
+    {
+      "seq": 970,
+      "api": "glClearBufferfv",
+      "timestamp": "8716863151415",
+      "duration": "96",
+      "fbo": 2322,
+      "targetName": "FBO2322(2560x34)",
+      "color": [
+        0.0941176488995552,
+        0.0941176488995552,
+        0.0941176488995552,
+        1.0
+      ],
+      "buffer": "GL_COLOR"
+    }
+  ],
+  "copies": [
+    {
+      "seq": 1077,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863158746",
+      "duration": "246",
+      "srcId": 1350,
+      "dstId": 0,
+      "srcName": "FBO1350(2072x38)",
+      "dstName": "Backbuffer",
+      "srcW": 2072,
+      "srcH": 38,
+      "dst": {
+        "x0": 0,
+        "y0": 1468,
+        "x1": 2072,
+        "y1": 1506
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1082,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159087",
+      "duration": "60",
+      "srcId": 1354,
+      "dstId": 0,
+      "srcName": "FBO1354(488x38)",
+      "dstName": "Backbuffer",
+      "srcW": 488,
+      "srcH": 38,
+      "dst": {
+        "x0": 2072,
+        "y0": 1468,
+        "x1": 2560,
+        "y1": 1506
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1087,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159205",
+      "duration": "60",
+      "srcId": 2322,
+      "dstId": 0,
+      "srcName": "FBO2322(2560x34)",
+      "dstName": "Backbuffer",
+      "srcW": 2560,
+      "srcH": 34,
+      "dst": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 2560,
+        "y1": 34
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1092,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159337",
+      "duration": "57",
+      "srcId": 1356,
+      "dstId": 0,
+      "srcName": "FBO1356(451x38)",
+      "dstName": "Backbuffer",
+      "srcW": 451,
+      "srcH": 38,
+      "dst": {
+        "x0": 2106,
+        "y0": 1162,
+        "x1": 2557,
+        "y1": 1200
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1097,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159465",
+      "duration": "47",
+      "srcId": 1358,
+      "dstId": 0,
+      "srcName": "FBO1358(43x1127)",
+      "dstName": "Backbuffer",
+      "srcW": 43,
+      "srcH": 1127,
+      "dst": {
+        "x0": 2106,
+        "y0": 35,
+        "x1": 2149,
+        "y1": 1162
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1102,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159580",
+      "duration": "41",
+      "srcId": 1360,
+      "dstId": 0,
+      "srcName": "FBO1360(408x1127)",
+      "dstName": "Backbuffer",
+      "srcW": 408,
+      "srcH": 1127,
+      "dst": {
+        "x0": 2149,
+        "y0": 35,
+        "x1": 2557,
+        "y1": 1162
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1107,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159681",
+      "duration": "42",
+      "srcId": 1362,
+      "dstId": 0,
+      "srcName": "FBO1362(451x38)",
+      "dstName": "Backbuffer",
+      "srcW": 451,
+      "srcH": 38,
+      "dst": {
+        "x0": 2106,
+        "y0": 1429,
+        "x1": 2557,
+        "y1": 1467
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1112,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159774",
+      "duration": "42",
+      "srcId": 1365,
+      "dstId": 0,
+      "srcName": "FBO1365(451x224)",
+      "dstName": "Backbuffer",
+      "srcW": 451,
+      "srcH": 224,
+      "dst": {
+        "x0": 2106,
+        "y0": 1205,
+        "x1": 2557,
+        "y1": 1429
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1117,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159897",
+      "duration": "43",
+      "srcId": 1368,
+      "dstId": 0,
+      "srcName": "FBO1368(2098x38)",
+      "dstName": "Backbuffer",
+      "srcW": 2098,
+      "srcH": 38,
+      "dst": {
+        "x0": 3,
+        "y0": 99,
+        "x1": 2101,
+        "y1": 137
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1122,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863160012",
+      "duration": "43",
+      "srcId": 1370,
+      "dstId": 0,
+      "srcName": "FBO1370(2098x64)",
+      "dstName": "Backbuffer",
+      "srcW": 2098,
+      "srcH": 64,
+      "dst": {
+        "x0": 3,
+        "y0": 35,
+        "x1": 2101,
+        "y1": 99
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    }
+  ],
+  "blits": [
+    {
+      "seq": 1077,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863158746",
+      "duration": "246",
+      "srcId": 1350,
+      "dstId": 0,
+      "srcName": "FBO1350(2072x38)",
+      "dstName": "Backbuffer",
+      "srcW": 2072,
+      "srcH": 38,
+      "dst": {
+        "x0": 0,
+        "y0": 1468,
+        "x1": 2072,
+        "y1": 1506
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1082,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159087",
+      "duration": "60",
+      "srcId": 1354,
+      "dstId": 0,
+      "srcName": "FBO1354(488x38)",
+      "dstName": "Backbuffer",
+      "srcW": 488,
+      "srcH": 38,
+      "dst": {
+        "x0": 2072,
+        "y0": 1468,
+        "x1": 2560,
+        "y1": 1506
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1087,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159205",
+      "duration": "60",
+      "srcId": 2322,
+      "dstId": 0,
+      "srcName": "FBO2322(2560x34)",
+      "dstName": "Backbuffer",
+      "srcW": 2560,
+      "srcH": 34,
+      "dst": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 2560,
+        "y1": 34
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1092,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159337",
+      "duration": "57",
+      "srcId": 1356,
+      "dstId": 0,
+      "srcName": "FBO1356(451x38)",
+      "dstName": "Backbuffer",
+      "srcW": 451,
+      "srcH": 38,
+      "dst": {
+        "x0": 2106,
+        "y0": 1162,
+        "x1": 2557,
+        "y1": 1200
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1097,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159465",
+      "duration": "47",
+      "srcId": 1358,
+      "dstId": 0,
+      "srcName": "FBO1358(43x1127)",
+      "dstName": "Backbuffer",
+      "srcW": 43,
+      "srcH": 1127,
+      "dst": {
+        "x0": 2106,
+        "y0": 35,
+        "x1": 2149,
+        "y1": 1162
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1102,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159580",
+      "duration": "41",
+      "srcId": 1360,
+      "dstId": 0,
+      "srcName": "FBO1360(408x1127)",
+      "dstName": "Backbuffer",
+      "srcW": 408,
+      "srcH": 1127,
+      "dst": {
+        "x0": 2149,
+        "y0": 35,
+        "x1": 2557,
+        "y1": 1162
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1107,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159681",
+      "duration": "42",
+      "srcId": 1362,
+      "dstId": 0,
+      "srcName": "FBO1362(451x38)",
+      "dstName": "Backbuffer",
+      "srcW": 451,
+      "srcH": 38,
+      "dst": {
+        "x0": 2106,
+        "y0": 1429,
+        "x1": 2557,
+        "y1": 1467
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1112,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159774",
+      "duration": "42",
+      "srcId": 1365,
+      "dstId": 0,
+      "srcName": "FBO1365(451x224)",
+      "dstName": "Backbuffer",
+      "srcW": 451,
+      "srcH": 224,
+      "dst": {
+        "x0": 2106,
+        "y0": 1205,
+        "x1": 2557,
+        "y1": 1429
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1117,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863159897",
+      "duration": "43",
+      "srcId": 1368,
+      "dstId": 0,
+      "srcName": "FBO1368(2098x38)",
+      "dstName": "Backbuffer",
+      "srcW": 2098,
+      "srcH": 38,
+      "dst": {
+        "x0": 3,
+        "y0": 99,
+        "x1": 2101,
+        "y1": 137
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    },
+    {
+      "seq": 1122,
+      "api": "glBlitFramebuffer",
+      "timestamp": "8716863160012",
+      "duration": "43",
+      "srcId": 1370,
+      "dstId": 0,
+      "srcName": "FBO1370(2098x64)",
+      "dstName": "Backbuffer",
+      "srcW": 2098,
+      "srcH": 64,
+      "dst": {
+        "x0": 3,
+        "y0": 35,
+        "x1": 2101,
+        "y1": 99
+      },
+      "mask": "GL_COLOR_BUFFER_BIT",
+      "filter": "GL_NEAREST",
+      "role": "blit_backbuffer"
+    }
+  ],
+  "passes": [
+    {
+      "fbo": 1362,
+      "fboName": "FBO1362(451x38)",
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 38.0
+      },
+      "drawCount": 7,
+      "clearCount": 1
+    },
+    {
+      "fbo": 1365,
+      "fboName": "FBO1365(451x224)",
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "drawCount": 34,
+      "clearCount": 1
+    },
+    {
+      "fbo": 2322,
+      "fboName": "FBO2322(2560x34)",
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 34.0
+      },
+      "drawCount": 8,
+      "clearCount": 1
+    },
+    {
+      "fbo": 0,
+      "fboName": "Backbuffer",
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "drawCount": 19,
+      "clearCount": 0
+    }
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "kind": "clear",
+      "role": "clear",
+      "title": "Clear FBO1362(451x38)",
+      "summary": "清成 RGBA[0.1568627506494522, 0.1568627506494522, 0.1568627506494522, 1.0]",
+      "targetName": "FBO1362(451x38)",
+      "fbo": 1362,
+      "color": [
+        0.1568627506494522,
+        0.1568627506494522,
+        0.1568627506494522,
+        1.0
+      ],
+      "viewport": {},
+      "frameHint": "clear"
+    },
+    {
+      "id": 2,
+      "kind": "draw",
+      "role": "ui_toolbar",
+      "title": "Pass1 UI 工具条",
+      "summary": "在 FBO1362(Tex.451x38)（451x38）上 7 次 Draw；典型 blend=SrcOver；program 示例=0",
+      "api": "glDraw*",
+      "drawCount": 7,
+      "destName": "FBO1362(Tex.451x38)",
+      "sourceNames": [
+        "UI.Header.32768x2",
+        "UI.Header.32768x1"
+      ],
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)",
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 38.0
+      },
+      "fbo": 1362,
+      "frameHint": "ui_toolbar",
+      "drawRef": null
+    },
+    {
+      "id": 3,
+      "kind": "clear",
+      "role": "clear",
+      "title": "Clear FBO1365(451x224)",
+      "summary": "清成 RGBA[0.1568627506494522, 0.1568627506494522, 0.1568627506494522, 1.0]",
+      "targetName": "FBO1365(451x224)",
+      "fbo": 1365,
+      "color": [
+        0.1568627506494522,
+        0.1568627506494522,
+        0.1568627506494522,
+        1.0
+      ],
+      "viewport": {},
+      "frameHint": "clear"
+    },
+    {
+      "id": 4,
+      "kind": "draw",
+      "role": "ui_panel",
+      "title": "Pass2 UI 面板（属性/大纲等）",
+      "summary": "在 FBO1365(UI.Panel.451x224)（451x224）上 34 次 Draw；典型 blend=Replace；program 示例=614",
+      "api": "glDraw*",
+      "drawCount": 34,
+      "destName": "FBO1365(UI.Panel.451x224)",
+      "sourceNames": [
+        "UI.Header.32768x2",
+        "UI.Header.32768x1"
+      ],
+      "blend": {
+        "blendEnable": false,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "Replace",
+        "colorFormula": "out = src  (blend disabled, replace)",
+        "alphaFormula": "out.a = src.a"
+      },
+      "colorFormula": "out = src  (blend disabled, replace)",
+      "alphaFormula": "out.a = src.a",
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 451.0,
+        "height": 224.0
+      },
+      "fbo": 1365,
+      "frameHint": "ui_panel",
+      "drawRef": null
+    },
+    {
+      "id": 5,
+      "kind": "clear",
+      "role": "clear",
+      "title": "Clear FBO2322(2560x34)",
+      "summary": "清成 RGBA[0.0941176488995552, 0.0941176488995552, 0.0941176488995552, 1.0]",
+      "targetName": "FBO2322(2560x34)",
+      "fbo": 2322,
+      "color": [
+        0.0941176488995552,
+        0.0941176488995552,
+        0.0941176488995552,
+        1.0
+      ],
+      "viewport": {},
+      "frameHint": "clear"
+    },
+    {
+      "id": 6,
+      "kind": "draw",
+      "role": "ui_header",
+      "title": "Pass3 UI 顶栏 / 菜单条",
+      "summary": "在 FBO2322(UI.Header.2560x34)（2560x34）上 8 次 Draw；典型 blend=SrcOver；program 示例=616",
+      "api": "glDraw*",
+      "drawCount": 8,
+      "destName": "FBO2322(UI.Header.2560x34)",
+      "sourceNames": [
+        "UI.Header.32768x2",
+        "UI.Header.32768x1"
+      ],
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "SrcOver",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+      },
+      "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)",
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 34.0
+      },
+      "fbo": 2322,
+      "frameHint": "ui_header",
+      "drawRef": null
+    },
+    {
+      "id": 7,
+      "kind": "copy",
+      "role": "blit_backbuffer",
+      "title": "Blit FBO1350(2072x38) → Backbuffer",
+      "summary": "glBlitFramebuffer 2072x38 → dst(0,1468)-(2072,1506)；GL_COLOR_BUFFER_BIT GL_NEAREST",
+      "srcName": "FBO1350(2072x38)",
+      "dstName": "Backbuffer",
+      "srcId": 1350,
+      "dstId": 0,
+      "dst": {
+        "x0": 0,
+        "y0": 1468,
+        "x1": 2072,
+        "y1": 1506
+      },
+      "srcW": 2072,
+      "srcH": 38,
+      "frameHint": "blit"
+    },
+    {
+      "id": 8,
+      "kind": "copy",
+      "role": "blit_backbuffer",
+      "title": "Blit FBO1354(488x38) → Backbuffer",
+      "summary": "glBlitFramebuffer 488x38 → dst(2072,1468)-(2560,1506)；GL_COLOR_BUFFER_BIT GL_NEAREST",
+      "srcName": "FBO1354(488x38)",
+      "dstName": "Backbuffer",
+      "srcId": 1354,
+      "dstId": 0,
+      "dst": {
+        "x0": 2072,
+        "y0": 1468,
+        "x1": 2560,
+        "y1": 1506
+      },
+      "srcW": 488,
+      "srcH": 38,
+      "frameHint": "blit"
+    },
+    {
+      "id": 9,
+      "kind": "copy",
+      "role": "blit_backbuffer",
+      "title": "Blit FBO2322(2560x34) → Backbuffer",
+      "summary": "glBlitFramebuffer 2560x34 → dst(0,0)-(2560,34)；GL_COLOR_BUFFER_BIT GL_NEAREST",
+      "srcName": "FBO2322(2560x34)",
+      "dstName": "Backbuffer",
+      "srcId": 2322,
+      "dstId": 0,
+      "dst": {
+        "x0": 0,
+        "y0": 0,
+        "x1": 2560,
+        "y1": 34
+      },
+      "srcW": 2560,
+      "srcH": 34,
+      "frameHint": "blit"
+    },
+    {
+      "id": 10,
+      "kind": "copy",
+      "role": "blit_backbuffer",
+      "title": "Blit FBO1356(451x38) → Backbuffer",
+      "summary": "glBlitFramebuffer 451x38 → dst(2106,1162)-(2557,1200)；GL_COLOR_BUFFER_BIT GL_NEAREST",
+      "srcName": "FBO1356(451x38)",
+      "dstName": "Backbuffer",
+      "srcId": 1356,
+      "dstId": 0,
+      "dst": {
+        "x0": 2106,
+        "y0": 1162,
+        "x1": 2557,
+        "y1": 1200
+      },
+      "srcW": 451,
+      "srcH": 38,
+      "frameHint": "blit"
+    },
+    {
+      "id": 11,
+      "kind": "copy",
+      "role": "blit_backbuffer",
+      "title": "Blit FBO1358(43x1127) → Backbuffer",
+      "summary": "glBlitFramebuffer 43x1127 → dst(2106,35)-(2149,1162)；GL_COLOR_BUFFER_BIT GL_NEAREST",
+      "srcName": "FBO1358(43x1127)",
+      "dstName": "Backbuffer",
+      "srcId": 1358,
+      "dstId": 0,
+      "dst": {
+        "x0": 2106,
+        "y0": 35,
+        "x1": 2149,
+        "y1": 1162
+      },
+      "srcW": 43,
+      "srcH": 1127,
+      "frameHint": "blit"
+    },
+    {
+      "id": 12,
+      "kind": "copy",
+      "role": "blit_backbuffer",
+      "title": "Blit FBO1360(408x1127) → Backbuffer",
+      "summary": "glBlitFramebuffer 408x1127 → dst(2149,35)-(2557,1162)；GL_COLOR_BUFFER_BIT GL_NEAREST",
+      "srcName": "FBO1360(408x1127)",
+      "dstName": "Backbuffer",
+      "srcId": 1360,
+      "dstId": 0,
+      "dst": {
+        "x0": 2149,
+        "y0": 35,
+        "x1": 2557,
+        "y1": 1162
+      },
+      "srcW": 408,
+      "srcH": 1127,
+      "frameHint": "blit"
+    },
+    {
+      "id": 13,
+      "kind": "copy",
+      "role": "blit_backbuffer",
+      "title": "Blit FBO1362(451x38) → Backbuffer",
+      "summary": "glBlitFramebuffer 451x38 → dst(2106,1429)-(2557,1467)；GL_COLOR_BUFFER_BIT GL_NEAREST",
+      "srcName": "FBO1362(451x38)",
+      "dstName": "Backbuffer",
+      "srcId": 1362,
+      "dstId": 0,
+      "dst": {
+        "x0": 2106,
+        "y0": 1429,
+        "x1": 2557,
+        "y1": 1467
+      },
+      "srcW": 451,
+      "srcH": 38,
+      "frameHint": "blit"
+    },
+    {
+      "id": 14,
+      "kind": "copy",
+      "role": "blit_backbuffer",
+      "title": "Blit FBO1365(451x224) → Backbuffer",
+      "summary": "glBlitFramebuffer 451x224 → dst(2106,1205)-(2557,1429)；GL_COLOR_BUFFER_BIT GL_NEAREST",
+      "srcName": "FBO1365(451x224)",
+      "dstName": "Backbuffer",
+      "srcId": 1365,
+      "dstId": 0,
+      "dst": {
+        "x0": 2106,
+        "y0": 1205,
+        "x1": 2557,
+        "y1": 1429
+      },
+      "srcW": 451,
+      "srcH": 224,
+      "frameHint": "blit"
+    },
+    {
+      "id": 15,
+      "kind": "copy",
+      "role": "blit_backbuffer",
+      "title": "Blit FBO1368(2098x38) → Backbuffer",
+      "summary": "glBlitFramebuffer 2098x38 → dst(3,99)-(2101,137)；GL_COLOR_BUFFER_BIT GL_NEAREST",
+      "srcName": "FBO1368(2098x38)",
+      "dstName": "Backbuffer",
+      "srcId": 1368,
+      "dstId": 0,
+      "dst": {
+        "x0": 3,
+        "y0": 99,
+        "x1": 2101,
+        "y1": 137
+      },
+      "srcW": 2098,
+      "srcH": 38,
+      "frameHint": "blit"
+    },
+    {
+      "id": 16,
+      "kind": "copy",
+      "role": "blit_backbuffer",
+      "title": "Blit FBO1370(2098x64) → Backbuffer",
+      "summary": "glBlitFramebuffer 2098x64 → dst(3,35)-(2101,99)；GL_COLOR_BUFFER_BIT GL_NEAREST",
+      "srcName": "FBO1370(2098x64)",
+      "dstName": "Backbuffer",
+      "srcId": 1370,
+      "dstId": 0,
+      "dst": {
+        "x0": 3,
+        "y0": 35,
+        "x1": 2101,
+        "y1": 99
+      },
+      "srcW": 2098,
+      "srcH": 64,
+      "frameHint": "blit"
+    },
+    {
+      "id": 17,
+      "kind": "draw",
+      "role": "viewport_composite",
+      "title": "Pass4 视口色缓冲合成（3D 画面）",
+      "summary": "关键：采样 Viewport.Color16F + Viewport.ColorSRGB 贴到 Backbuffer（program=1204，全屏 TRIANGLE_STRIP）；本帧不画轿车 mesh。其后还有 18 次 Overlay/控件 Draw。Blend=Replace。",
+      "api": "glDraw*",
+      "drawCount": 19,
+      "destName": "Backbuffer",
+      "sourceNames": [
+        "Viewport.Color16F",
+        "Viewport.ColorSRGB",
+        "UI.Header.32768x1",
+        "UI.Header.2098x38",
+        "UI.Sidebar.84x1249"
+      ],
+      "blend": {
+        "blendEnable": false,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "blendOpAlpha": "ADD",
+        "name": "Replace",
+        "colorFormula": "out = src  (blend disabled, replace)",
+        "alphaFormula": "out.a = src.a"
+      },
+      "colorFormula": "out = src  (blend disabled, replace)",
+      "alphaFormula": "out.a = src.a",
+      "viewport": {
+        "x": 0.0,
+        "y": 0.0,
+        "width": 2560.0,
+        "height": 1506.0
+      },
+      "fbo": 0,
+      "frameHint": "viewport_composite",
+      "drawRef": null
+    },
+    {
+      "id": 18,
+      "kind": "present",
+      "role": "present",
+      "title": "Present / SwapBuffers",
+      "summary": "提交 backbuffer 到窗口（Blender 主窗口）",
+      "frameHint": "present"
+    }
+  ],
+  "names": {
+    "27": "Default VAO"
+  },
+  "stats": {
+    "draws": 68,
+    "clears": 3,
+    "blits": 10,
+    "passes": 4,
+    "textures": 17
+  }
+}

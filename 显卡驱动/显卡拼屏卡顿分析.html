@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SERVER-WY76XDAC · 三路 A4000 Mosaic 卡顿诊断</title>
+<style>
+:root {
+  --ink: #061018;
+  --panel: #10232f;
+  --line: rgba(98, 196, 168, 0.18);
+  --phosphor: #c6ff4d;
+  --amber: #ffb020;
+  --coral: #ff5d73;
+  --cyan: #3ee0c9;
+  --text: #eef6f4;
+  --muted: #8eabb6;
+  --dim: #5e7a86;
+  --ok: #6ee7a8;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .38);
+  --radius: 18px;
+  --mono: "Cascadia Code", "Consolas", "Sarasa Mono SC", "Microsoft YaHei UI", monospace;
+  --sans: "Segoe UI Variable", "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  color: var(--text);
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgba(198, 255, 77, .08), transparent 50%),
+    radial-gradient(900px 500px at 110% 10%, rgba(62, 224, 201, .08), transparent 45%),
+    radial-gradient(800px 600px at 50% 120%, rgba(255, 176, 32, .07), transparent 50%),
+    var(--ink);
+  min-height: 100vh;
+}
+body::before {
+  content: "";
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    linear-gradient(rgba(62, 224, 201, .035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(62, 224, 201, .035) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 75%);
+}
+.shell { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+nav {
+  position: sticky; top: 0; height: 100vh;
+  padding: 22px 16px;
+  border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(10, 24, 34, .92), rgba(6, 16, 24, .78));
+  backdrop-filter: blur(16px);
+  overflow: auto;
+}
+.brand { display: flex; gap: 10px; align-items: center; margin-bottom: 22px; }
+.logo {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: conic-gradient(from 210deg, #c6ff4d, #3ee0c9, #6aa8ff, #c6ff4d);
+  display: grid; place-items: center;
+  box-shadow: 0 0 24px rgba(198, 255, 77, .25);
+}
+.logo span { font-weight: 800; color: #061018; font-size: 13px; }
+.brand small { display: block; color: var(--dim); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+.brand b { font-size: 14px; }
+nav a {
+  display: block; color: var(--muted); text-decoration: none;
+  padding: 8px 10px; border-radius: 10px; font-size: 13px;
+  border-left: 2px solid transparent;
+}
+nav a:hover, nav a.active { color: var(--text); background: rgba(198, 255, 77, .08); border-left-color: var(--phosphor); }
+main { padding: 28px 36px 80px; max-width: 1180px; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--phosphor); font-size: 12px; letter-spacing: .18em; text-transform: uppercase;
+}
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--phosphor); box-shadow: 0 0 12px var(--phosphor); animation: pulse 1.8s ease-out infinite; }
+@keyframes pulse { 50% { transform: scale(1.4); opacity: .4; } }
+h1 { font-size: clamp(28px, 4vw, 46px); line-height: 1.15; margin: 10px 0 14px; letter-spacing: -.03em; }
+h1 em { font-style: normal; color: var(--phosphor); }
+.lead { font-size: 17px; color: #c5d9df; max-width: 70ch; line-height: 1.7; }
+.hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; align-items: stretch; margin-bottom: 28px; }
+.wall-card {
+  background: linear-gradient(165deg, #173445 0%, #0d2230 45%, #102a28 100%);
+  border: 1px solid var(--line); border-radius: 24px; padding: 18px;
+  box-shadow: var(--shadow); position: relative; overflow: hidden;
+}
+.wall-card::after {
+  content: ""; position: absolute; inset: auto -20% -40% 20%; height: 160px;
+  background: radial-gradient(circle, rgba(198,255,77,.18), transparent 70%);
+  pointer-events: none;
+}
+.mosaic-row { display: grid; grid-template-columns: 72px 1fr 1fr 1fr; gap: 10px; align-items: end; }
+.op-screen {
+  height: 86px; border-radius: 10px;
+  background: linear-gradient(#1c3a48, #0f2430);
+  border: 2px solid var(--cyan);
+  display: grid; place-items: center; font-size: 11px; color: var(--cyan); text-align: center;
+}
+.wall {
+  aspect-ratio: 16/9; border-radius: 12px; overflow: hidden;
+  display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px;
+  background: #050c12; padding: 4px; border: 1px solid rgba(198,255,77,.25);
+}
+.wall b { display: block; background: linear-gradient(135deg, #2a6b4a, #163820); }
+.wall.warn { border-color: var(--amber); }
+.wall.warn b { background: linear-gradient(135deg, #6b5a2a, #382816); }
+.wall-meta { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--muted); }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; font-size: 12px;
+  background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--muted);
+}
+.chip.ok { color: var(--ok); border-color: rgba(110,231,168,.3); }
+.chip.warn { color: var(--amber); border-color: rgba(255,176,32,.35); }
+.chip.bad { color: var(--coral); border-color: rgba(255,93,115,.35); }
+.verdict {
+  display: grid; grid-template-columns: 160px 1fr;
+  border-radius: var(--radius); overflow: hidden; margin: 22px 0 32px;
+  border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.verdict-side {
+  background: linear-gradient(180deg, #2a4018, #102018);
+  padding: 22px 18px; display: flex; flex-direction: column; justify-content: center;
+}
+.verdict-side .score { font-size: 42px; font-weight: 800; color: var(--phosphor); line-height: 1; }
+.verdict-side .score small { display: block; font-size: 12px; color: #cfe8a8; font-weight: 600; margin-top: 8px; letter-spacing: .08em; }
+.verdict-body { background: var(--panel); padding: 22px 26px; }
+.verdict-body h2 { margin: 0 0 8px; font-size: 20px; }
+.verdict-body p { margin: 0; color: #c5d9df; line-height: 1.7; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 40px; }
+.kv { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.set-card { background: #0c1c24; border-radius: 14px; padding: 14px 16px; border: 1px solid var(--line); }
+.set-card h4 { margin: 0 0 8px; font-size: 14px; }
+.set-card p { margin: 0; color: #c5d9df; font-size: 13px; line-height: 1.6; }
+.mosaic-cap { font-size: 11px; color: var(--muted); text-align: center; margin-top: 6px; line-height: 1.35; }
+.osd {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 8px;
+  font-family: var(--mono); font-size: 11px;
+}
+.osd i { font-style: normal; background: #07141c; border-radius: 6px; padding: 7px 4px; text-align: center; color: #d7ece6; border: 1px solid var(--line); }
+.osd i b { display: block; color: var(--phosphor); font-size: 12px; }
+.fact { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.fact .l { font-size: 11px; color: var(--dim); letter-spacing: .08em; text-transform: uppercase; }
+.fact .v { font-size: 15px; margin-top: 6px; font-weight: 650; }
+.fact .v span { color: var(--cyan); font-family: var(--mono); font-size: 13px; font-weight: 500; }
+section { margin: 56px 0; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.sec-h h2 { margin: 0; font-size: 26px; letter-spacing: -.02em; }
+.sec-h p { margin: 0; color: var(--muted); max-width: 52ch; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px;
+}
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.term-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.term-tabs button {
+  background: transparent; color: var(--muted); border: 1px solid var(--line);
+  border-radius: 999px; padding: 8px 14px; cursor: pointer; font: inherit;
+}
+.term-tabs button.on { color: #061018; background: var(--phosphor); border-color: var(--phosphor); font-weight: 700; }
+.term-pane { display: none; }
+.term-pane.on { display: block; }
+.term-pane h3 { margin: 0 0 8px; }
+.term-pane p, .term-pane li { color: #c5d9df; line-height: 1.75; }
+svg.diagram { width: 100%; height: auto; display: block; }
+.bars { display: grid; gap: 12px; }
+.bar-row { display: grid; grid-template-columns: 140px 1fr 90px; gap: 12px; align-items: center; }
+.bar-row .name { font-size: 13px; color: var(--muted); }
+.track { height: 14px; background: #0a1820; border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+.fill { height: 100%; border-radius: 99px; }
+.fill.g { background: linear-gradient(90deg, #3ee0c9, #c6ff4d); width: 2.04%; }
+.fill.a { background: linear-gradient(90deg, #6aa8ff, #3ee0c9); width: 32.7%; }
+.fill.t { background: linear-gradient(90deg, #ffb020, #ff5d73); width: 100%; }
+.bar-row .n { font-family: var(--mono); font-size: 12px; color: var(--phosphor); text-align: right; }
+.compare { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.compare .c {
+  padding: 16px; border-radius: 16px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, #16303d, #10232f);
+}
+.compare .c strong { display: block; font-size: 28px; color: var(--phosphor); }
+.compare .c span { color: var(--muted); font-size: 13px; }
+.matrix { width: 100%; border-collapse: collapse; font-size: 14px; }
+.matrix th, .matrix td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+.matrix th { color: var(--dim); font-size: 12px; font-weight: 600; letter-spacing: .06em; }
+.matrix tr:hover td { background: rgba(198,255,77,.04); }
+.tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+.tag.no { background: rgba(255,93,115,.15); color: var(--coral); }
+.tag.mid { background: rgba(255,176,32,.15); color: var(--amber); }
+.tag.yes { background: rgba(110,231,168,.15); color: var(--ok); }
+.causes { display: grid; gap: 14px; }
+.cause {
+  display: grid; grid-template-columns: 88px 1fr; overflow: hidden;
+  border-radius: 18px; border: 1px solid var(--line); background: var(--panel);
+}
+.cause .rank { display: grid; place-items: center; font-weight: 800; font-size: 13px; letter-spacing: .08em; }
+.cause.p1 .rank { background: linear-gradient(#5a1d2a, #2a1018); color: var(--coral); }
+.cause.p2 .rank { background: linear-gradient(#5a3a12, #2a1c0c); color: var(--amber); }
+.cause.p4 .rank { background: linear-gradient(#1e3a28, #0c2018); color: #8fd14a; }
+.cause .body { padding: 16px 18px; }
+.cause h3 { margin: 0 0 6px; font-size: 17px; }
+.cause p { margin: 0 0 8px; color: #c5d9df; line-height: 1.65; }
+.meta3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; font-size: 12px; }
+.meta3 div { background: #0c1c24; border-radius: 10px; padding: 8px 10px; color: var(--muted); }
+.meta3 b { color: var(--text); font-weight: 650; display: block; margin-bottom: 2px; }
+.steps { position: relative; padding-left: 12px; }
+.step { display: grid; grid-template-columns: 56px 1fr; gap: 14px; margin-bottom: 14px; }
+.step .num {
+  width: 56px; height: 56px; border-radius: 16px;
+  display: grid; place-items: center; font-weight: 800; color: #061018;
+  background: var(--phosphor);
+}
+.step:nth-child(even) .num { background: var(--cyan); }
+.step .box { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.step h3 { margin: 0 0 6px; font-size: 16px; }
+.step p { margin: 0; color: #c5d9df; line-height: 1.65; }
+.code-wrap { background: #07141c; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; margin: 14px 0; }
+.code-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; background: #0d222c; color: var(--muted); font-size: 12px;
+}
+.code-bar button {
+  background: transparent; color: var(--phosphor); border: 1px solid rgba(198,255,77,.3);
+  border-radius: 8px; padding: 4px 10px; cursor: pointer; font: inherit;
+}
+pre {
+  margin: 0; padding: 16px 18px 20px; overflow: auto;
+  font-family: var(--mono); font-size: 12.5px; line-height: 1.55; color: #d7ece6;
+}
+.kw { color: #7ab6ff; } .ty { color: #c6ff4d; } .cm { color: #6d8a86; } .st { color: #ffd08a; } .fn { color: #3ee0c9; }
+.donts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.dont {
+  border-radius: 14px; padding: 12px 14px; background: rgba(255,93,115,.08);
+  border: 1px solid rgba(255,93,115,.25);
+}
+.dont b { color: var(--coral); display: block; margin-bottom: 4px; }
+.dont span { color: #e2c8cc; font-size: 13px; line-height: 1.55; }
+.do { border: 1px solid rgba(110,231,168,.25); background: rgba(110,231,168,.08); }
+.do b { color: var(--ok); }
+.note-hud {
+  border: 1px solid rgba(62,224,201,.35);
+  background: rgba(62,224,201,.07);
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin: 16px 0 0;
+}
+.note-hud h4 { margin: 0 0 8px; color: var(--cyan); font-size: 15px; }
+.note-hud p { margin: 0 0 10px; color: #c5d9df; line-height: 1.7; font-size: 14px; }
+.note-hud p:last-child { margin-bottom: 0; }
+.cmd {
+  font-family: var(--mono); font-size: 12.5px; color: var(--phosphor);
+  background: #07141c; border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; margin: 8px 0 12px; overflow: auto; white-space: pre;
+}
+.checks { display: grid; gap: 8px; }
+.check {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+}
+.check input { margin-top: 4px; accent-color: var(--phosphor); width: 16px; height: 16px; }
+.check label { cursor: pointer; }
+.check small { display: block; color: var(--muted); margin-top: 2px; }
+footer { color: var(--dim); font-size: 12px; margin-top: 40px; border-top: 1px solid var(--line); padding-top: 18px; }
+@media (max-width: 1100px) {
+  .shell { grid-template-columns: 1fr; }
+  nav { position: relative; height: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+  nav a { border-left: 0; }
+  .hero { grid-template-columns: 1fr; }
+  main { padding: 20px 16px 60px; }
+}
+@media (max-width: 860px) {
+  .split, .facts, .compare, .donts, .meta3, .verdict, .kv { grid-template-columns: 1fr; }
+  .mosaic-row { grid-template-columns: 64px 1fr 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .mosaic-row { grid-template-columns: 1fr 1fr; }
+  .op-screen { grid-column: 1 / -1; height: 52px; flex-direction: row; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pulse { animation: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav>
+  <div class="brand">
+    <div class="logo"><span>8K</span></div>
+    <div><small>Wall Diagnostic</small><b>Mosaic 卡顿</b></div>
+  </div>
+  <a href="#top" class="active">结论</a>
+  <a href="#topo">现场拓扑</a>
+  <a href="#nvcp">控制面板现场</a>
+  <a href="#terms">术语拆开</a>
+  <a href="#pixels">像素负载</a>
+  <a href="#compat">驱动 / 系统</a>
+  <a href="#causes">根因排序</a>
+  <a href="#fix">分阶段方案</a>
+  <a href="#dx11">DX11 全屏独占</a>
+  <a href="#hud">configureDriver 实测</a>
+  <a href="#check">验证清单</a>
+</nav>
+<main>
+<header id="top">
+  <div class="hero">
+    <div>
+      <div class="kicker"><span class="pulse"></span> SERVER-WY76XDAC · 2026-09-15</div>
+      <h1>不是驱动「装错了」，<em>是桌面在同时养三块 8K 墙</em></h1>
+      <p class="lead">581.80 能装上，但配 Windows 10 21H1 并不合适。真正拖慢操作席、拖死 NVIDIA 控制面板的，是 DWM 仍把三块 7680×4320 Mosaic 当成扩展桌面来合成，再叠上 T400/A4000 混装。垂直同步保持开是为了防撕裂；电源最高性能优先是为了保住解码渲染——这两项不要关。同步页是 1 主 2 从，不是漏勾第三路。</p>
+      <p style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="chip ok">T400 已是主屏</span>
+        <span class="chip ok">每卡四口对称 2×2</span>
+        <span class="chip ok">ECC 已关</span>
+        <span class="chip ok">垂直同步 开 · 防撕裂</span>
+        <span class="chip ok">最高性能优先 · 保解码</span>
+        <span class="chip ok">Sync 1 主 2 从</span>
+        <span class="chip warn">扩展桌面 · 三路 8K</span>
+        <span class="chip warn">Dynamic Streaming 预设</span>
+      </p>
+    </div>
+    <div class="wall-card">
+      <div class="mosaic-row">
+        <div>
+          <div class="op-screen">T400<br>#1 GS_Out<br>主屏</div>
+        </div>
+        <div>
+          <div class="wall"><b></b><b></b><b></b><b></b></div>
+          <div class="mosaic-cap">Mosaic-3 · A4000(1)<br>口 2–5</div>
+        </div>
+        <div>
+          <div class="wall"><b></b><b></b><b></b><b></b></div>
+          <div class="mosaic-cap">Mosaic-1 · A4000(2)<br>口 6–9</div>
+        </div>
+        <div>
+          <div class="wall"><b></b><b></b><b></b><b></b></div>
+          <div class="mosaic-cap">Mosaic-2 · A4000(3)<br>口 10–13</div>
+        </div>
+      </div>
+      <div class="wall-meta">
+        <span>13 路输出 · T400 不进 Mosaic</span>
+        <span>每卡 DP 0/1/2/3 对称</span>
+        <span>Sync：1 主时钟 + 2 从</span>
+      </div>
+    </div>
+  </div>
+  <div class="verdict">
+    <div class="verdict-side">
+      <div class="score">辅因<small>驱动版本</small></div>
+    </div>
+    <div class="verdict-body">
+      <h2>32.0.15.8180（581.80）不是主因，也不是唯一原因</h2>
+      <p>R580 官方写的是 Windows 10 1803 及以后。21H1（19043）能装上，但不在当前主力验证集。升到 22H2 后先干净重装同一支 RTX Enterprise；若控制面板仍明显卡，再拿上一支 Production Branch（R565 / R550）做 A/B。不要上 Game Ready。</p>
+    </div>
+  </div>
+  <div class="facts">
+    <div class="fact"><div class="l">操作系统</div><div class="v">Win10 教育版 21H1<br><span>19043.1466 · 已停服</span></div></div>
+    <div class="fact"><div class="l">驱动</div><div class="v">RTX Enterprise 581.80<br><span>32.0.15.8180 · 2025/10/29</span></div></div>
+    <div class="fact"><div class="l">GPU / 输出</div><div class="v">T400 + 3×A4000<br><span>13 路 GS_Out DP · ECC 关</span></div></div>
+    <div class="fact"><div class="l">桌面像素</div><div class="v">约 1.02 亿<br><span>≈ 12.3 块 4K 同时当桌面</span></div></div>
+    <div class="fact"><div class="l">3D 全局预设</div><div class="v">Dynamic Streaming<br><span>V-Sync 开（防撕裂）· 最高性能优先</span></div></div>
+    <div class="fact"><div class="l">GPU 利用率模式</div><div class="v">图形和计算<br><span>三张 A4000 均为 0%，未勾 ECC</span></div></div>
+  </div>
+</header>
+
+<section id="topo">
+  <div class="sec-h">
+    <h2>现场拓扑</h2>
+    <p>三张 A4000 各自 2×2，不跨卡拼屏——这个拓扑是对的。同步卡只锁三张 A4000，T400 旁路。</p>
+  </div>
+  <div class="panel">
+    <svg class="diagram" viewBox="0 0 1040 430" role="img" aria-label="服务器 GPU 与 DWM 拓扑">
+      <rect x="20" y="18" width="1000" height="394" rx="22" fill="#0b1c26" stroke="#1e3a46"/>
+      <text x="44" y="52" fill="#8eabb6" font-size="13" font-family="Segoe UI, Microsoft YaHei UI, sans-serif">dwm.exe 桌面窗口管理器 · 扩展桌面同时覆盖下面四块屏</text>
+      <rect x="40" y="70" width="960" height="46" rx="12" fill="#14303a" stroke="#3ee0c9" stroke-opacity=".45"/>
+      <text x="58" y="99" fill="#3ee0c9" font-size="16" font-weight="700" font-family="Segoe UI, Microsoft YaHei UI, sans-serif">DWM 合成器仍在为 1080p + 三路 8K 出帧</text>
+      <line x1="90" y1="116" x2="90" y2="158" stroke="#3ee0c9" stroke-dasharray="4 4"/>
+      <line x1="340" y1="116" x2="340" y2="158" stroke="#c6ff4d" stroke-dasharray="4 4"/>
+      <line x1="580" y1="116" x2="580" y2="158" stroke="#c6ff4d" stroke-dasharray="4 4"/>
+      <line x1="820" y1="116" x2="820" y2="158" stroke="#ffb020" stroke-dasharray="4 4"/>
+      <rect x="40" y="158" width="170" height="150" rx="16" fill="#102830" stroke="#3ee0c9"/>
+      <text x="56" y="186" fill="#3ee0c9" font-size="12">操作席 · 显示器 1</text>
+      <text x="56" y="214" fill="#eef6f4" font-size="18" font-weight="700">T400</text>
+      <text x="56" y="236" fill="#8eabb6" font-size="12">GS_Out DP × 1</text>
+      <rect x="56" y="250" width="138" height="40" rx="8" fill="#07141c" stroke="#3ee0c9"/>
+      <text x="70" y="275" fill="#3ee0c9" font-size="12">主屏 1920×1080</text>
+      <rect x="250" y="158" width="190" height="150" rx="16" fill="#12281c" stroke="#c6ff4d"/>
+      <text x="266" y="186" fill="#c6ff4d" font-size="12">Mosaic 显示器-3</text>
+      <text x="266" y="214" fill="#eef6f4" font-size="18" font-weight="700">A4000 (1)</text>
+      <text x="266" y="236" fill="#8eabb6" font-size="12">OSD 1,0–1,3 · 口 2–5</text>
+      <text x="266" y="278" fill="#c6ff4d" font-size="13">7680×4320 @ 60</text>
+      <rect x="470" y="158" width="190" height="150" rx="16" fill="#12281c" stroke="#c6ff4d"/>
+      <text x="486" y="186" fill="#c6ff4d" font-size="12">Mosaic 显示器-1</text>
+      <text x="486" y="214" fill="#eef6f4" font-size="18" font-weight="700">A4000 (2)</text>
+      <text x="486" y="236" fill="#8eabb6" font-size="12">OSD 2,0–2,3 · 口 6–9</text>
+      <text x="486" y="278" fill="#c6ff4d" font-size="13">7680×4320 @ 60</text>
+      <rect x="690" y="158" width="190" height="150" rx="16" fill="#12281c" stroke="#c6ff4d"/>
+      <text x="706" y="186" fill="#c6ff4d" font-size="12">Mosaic 显示器-2</text>
+      <text x="706" y="214" fill="#eef6f4" font-size="18" font-weight="700">A4000 (3)</text>
+      <text x="706" y="236" fill="#8eabb6" font-size="12">OSD 3,0–3,3 · 口 10–13</text>
+      <text x="706" y="278" fill="#c6ff4d" font-size="13">7680×4320 @ 60</text>
+      <rect x="900" y="158" width="100" height="150" rx="16" fill="#1a1408" stroke="#ffb020"/>
+      <text x="914" y="200" fill="#ffb020" font-size="12">NVIDIA</text>
+      <text x="914" y="220" fill="#eef6f4" font-size="14" font-weight="700">同步卡</text>
+      <text x="914" y="242" fill="#8eabb6" font-size="11">物理板</text>
+      <text x="914" y="278" fill="#ffb020" font-size="11">主 / 从</text>
+      <path d="M900 200 C860 200 860 230 840 230" fill="none" stroke="#ffb020" stroke-width="2"/>
+      <path d="M900 230 C820 230 720 300 655 308" fill="none" stroke="#ffb020" stroke-width="2"/>
+      <path d="M900 260 C780 270 560 320 435 308" fill="none" stroke="#ffb020" stroke-width="2"/>
+      <rect x="40" y="328" width="960" height="62" rx="14" fill="#102028" stroke="#1e3a46"/>
+      <text x="58" y="355" fill="#eef6f4" font-size="14" font-weight="700" font-family="Segoe UI, Microsoft YaHei UI, sans-serif">Xeon w5-3435X · 128 GB · 显示设置为「将桌面扩展到此显示器」</text>
+      <text x="58" y="376" fill="#8eabb6" font-size="12" font-family="Segoe UI, Microsoft YaHei UI, sans-serif">同步显示器：计时服务器在本系统 = 当前高亮的 Mosaic 为主时钟；下面勾选的两路是从时钟，锁定到主时钟。1 主 + 2 从 = 三墙齐，不是漏勾。</text>
+    </svg>
+  </div>
+</section>
+
+<section id="nvcp">
+  <div class="sec-h">
+    <h2>控制面板现场</h2>
+    <p>对照新截图：口序对称、ECC 已关、同步为 1 主时钟 + 2 从时钟。垂直同步保持开（防撕裂），电源保持最高性能优先（解码渲染）。需要评估的是 Dynamic Streaming 预设，不是拆 Mosaic，也不是把主时钟再勾进从列表。</p>
+  </div>
+  <div class="panel" style="margin-bottom:16px;">
+    <h3 style="margin:0 0 12px;">Mosaic 口序（设置 Mosaic 模式）</h3>
+    <p style="margin:0 0 14px; color:#c5d9df; line-height:1.7;">三块墙都是 2×2、每格 3840×2160、合计 7680×4320@60Hz。NVIDIA 识别编号是「GPU,接头」，每张 A4000 都用满 0/1/2/3，符合对称口建议。Mosaic 显示器编号和 GPU 编号交叉，不影响出画，改拓扑时别按名字对号入座。</p>
+    <div class="split">
+      <div class="set-card">
+        <h4>Mosaic 显示器-3 · A4000 (1)</h4>
+        <div class="osd">
+          <i><b>5</b>1,3</i><i><b>4</b>1,2</i>
+          <i><b>3</b>1,1</i><i><b>2</b>1,0</i>
+        </div>
+        <p style="margin-top:10px;">逻辑口 2–5 · GS_Out DP</p>
+      </div>
+      <div class="set-card">
+        <h4>Mosaic 显示器-1 · A4000 (2)</h4>
+        <div class="osd">
+          <i><b>9</b>2,3</i><i><b>8</b>2,2</i>
+          <i><b>7</b>2,1</i><i><b>6</b>2,0</i>
+        </div>
+        <p style="margin-top:10px;">逻辑口 6–9 · GS_Out DP</p>
+      </div>
+    </div>
+    <div class="kv" style="margin-top:12px;">
+      <div class="set-card">
+        <h4>Mosaic 显示器-2 · A4000 (3)</h4>
+        <div class="osd">
+          <i><b>13</b>3,3</i><i><b>12</b>3,2</i>
+          <i><b>11</b>3,1</i><i><b>10</b>3,0</i>
+        </div>
+        <p style="margin-top:10px;">逻辑口 10–13 · GS_Out DP</p>
+      </div>
+      <div class="set-card">
+        <h4>T400 · 不进 Mosaic</h4>
+        <p>同步功能信息里排在最前：<b>显示器 1 · GS_Out DP</b>。这是 1080p 操作主屏。T400 出现在同步列表里，只表示有一路输出，并不把它并进三墙帧锁。</p>
+      </div>
+    </div>
+  </div>
+  <div class="kv">
+    <div class="panel">
+      <h3 style="margin:0 0 10px;">同步功能信息</h3>
+      <p style="margin:0 0 10px; color:#c5d9df; line-height:1.7;">「同步显示器」用来设显卡主从，不是漏勾清单。第 1 步「计时服务器为：在本系统上」= 当前高亮的那块 Mosaic 作为<b>主时钟</b>；第 2 步勾选的是要锁定到该主时钟的<b>从时钟</b>。三块墙因此是 1 主 + 2 从。不要把主时钟再勾进下面的列表。</p>
+      <table class="matrix">
+        <thead><tr><th>GPU</th><th>输出</th><th>同步能力</th></tr></thead>
+        <tbody>
+          <tr><td>T400 4GB</td><td>1 · GS_Out DP</td><td>列表中有图标 · 不进 Mosaic</td></tr>
+          <tr><td>RTX A4000 (1)</td><td>2–5 · GS_Out DP</td><td><span class="tag yes">已勾</span></td></tr>
+          <tr><td>RTX A4000 (2)</td><td>6–9 · GS_Out DP</td><td><span class="tag yes">已勾</span></td></tr>
+          <tr><td>RTX A4000 (3)</td><td>10–13 · GS_Out DP</td><td><span class="tag yes">已勾</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel">
+      <h3 style="margin:0 0 10px;">GPU 利用率 + 全局 3D</h3>
+      <p style="margin:0 0 10px; color:#c5d9df; line-height:1.7;">三张 A4000 都是「用于图形和计算需要」，ECC 未开、利用率 0%。图形+计算是对的，不要改成纯计算。真正别扭的是全局 3D 预设。</p>
+      <table class="matrix">
+        <thead><tr><th>项</th><th>现场值</th><th>本地拼墙建议</th></tr></thead>
+        <tbody>
+          <tr><td>全局预设</td><td>Workstation App - Dynamic Streaming</td><td><span class="tag mid">偏流媒体</span> 可改回默认或本地工作站预设；不要连带关掉下面两项</td></tr>
+          <tr><td>垂直同步</td><td>开</td><td><span class="tag yes">保持</span> 用意是防撕裂。墙上全屏独占 + 同步卡帧锁，才能既不撕、又不让 DWM 给操作席垫 8K V-Sync</td></tr>
+          <tr><td>电源管理</td><td>最高性能优先</td><td><span class="tag yes">必须保持</span> 否则 GPU 降频，解码/渲染容易不够</td></tr>
+          <tr><td>ECC</td><td>关</td><td><span class="tag yes">保持</span> Mosaic 要求</td></tr>
+          <tr><td>导出像素类型</td><td>颜色索引覆盖 8 bpp</td><td>随 Dynamic Streaming 而来，本地出画不必走覆盖平面</td></tr>
+          <tr><td>覆盖功能</td><td>关</td><td><span class="tag yes">保持</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="terms">
+  <div class="sec-h">
+    <h2>把两个词拆开</h2>
+    <p>「DWM 合成」是 Windows 桌面在干活；「异构 GPU」是两代卡混装；「Sync」是机箱里那张同步卡。</p>
+  </div>
+  <div class="panel">
+    <div class="term-tabs">
+      <button class="on" data-tab="dwm">1. 三路 8K DWM 合成</button>
+      <button data-tab="mix">2. 异构 GPU</button>
+      <button data-tab="sync">3. 同步卡主从</button>
+    </div>
+    <div class="term-pane on" id="pane-dwm">
+      <div class="split">
+        <div>
+          <h3>DWM 是什么</h3>
+          <p><code>dwm.exe</code> 叫桌面窗口管理器。从 Windows 8 起关不掉。壁纸、窗口、任务栏、鼠标都由它合成后再送到每一块屏。</p>
+          <p><b>三路</b> = 三张 A4000 各自拼成的三块独立大桌面，不是一张跨三卡的超大屏。<b>8K</b> = 每块 <code>7680×4320</code>（四块 4K 拼起来）。</p>
+          <p>人只在 T400 的 1080p 上点鼠标，只要三块墙仍是「扩展桌面」，DWM 就要给这三块 8K 各养一份桌面帧。任务管理器里 GPU 3D 利用率 0%，只说明没跑三维，<b>不能证明合成器不卡</b>。</p>
+        </div>
+        <div>
+          <h3>和你这台机的关系</h3>
+          <p>显示设置已经证明：T400 为 1920×1080、「设为主显示器」已勾上，多显示器是 <b>将桌面扩展到此显示器</b>。主屏设置是对的；扩展模式意味着三块 8K 墙仍在同一张 Windows 桌面里。</p>
+          <p>只有出画软件在墙上走 <b>全屏独占</b>，DWM 才离开这一路的逐帧合成。窗口模式、无边框窗口、墙面上还挂着桌面壁纸，都还在 DWM 手里。</p>
+        </div>
+      </div>
+    </div>
+    <div class="term-pane" id="pane-mix">
+      <h3>异构 = 两代 NVIDIA 卡共处一个 Windows 会话</h3>
+      <ul>
+        <li>T400：Turing，入门专业卡。同步功能信息里有 1 路 GS_Out DP（显示器 1），<b>不进</b> Mosaic、不参与三墙帧锁。只做操作主屏，这个分工是对的。</li>
+        <li>RTX A4000 (1)(2)(3)：Ampere，各 4 路 GS_Out DP，同步能力已勾。各自 2×2 出画。</li>
+      </ul>
+      <p>驱动和 DWM 要同时伺候两代芯片。混装会加重 NVIDIA 控制面板的枚举，但不是「主屏设错了」。卡顿不是因为人在 8K 墙上操作。</p>
+    </div>
+    <div class="term-pane" id="pane-sync">
+      <h3>同步卡是正规配置，不是故障</h3>
+      <p>「同步显示器」页就是在设主从关系：<b>计时服务器</b>（本系统上、图标高亮的那块 Mosaic）= 主时钟显卡；下面「选择要锁定到服务器的显示器」勾中的 = 从时钟，跟主时钟对齐。现场是 3 个 Mosaic 图标 + 勾选 2 路 7680×4320@59.999Hz，即 1 主 2 从，三墙都在锁组里。T400 不进这组。</p>
+      <p>打开控制面板仍会枚举 13 路输出 + 3 个 GRID + 同步状态，所以 NVCP 慢，不是因为「少勾了一路」。系统布局里若某路短暂显示「预热器」，多半是从卡正在跟上主时钟，以本页的主从关系为准。</p>
+    </div>
+  </div>
+</section>
+
+<section id="pixels">
+  <div class="sec-h">
+    <h2>像素负载</h2>
+    <p>把每块屏换算成「相当于多少块 4K」。DWM 按整张扩展桌面工作，不是按你眼睛看的那一块 1080p。</p>
+  </div>
+  <div class="panel">
+    <div class="bars">
+      <div class="bar-row"><div class="name">T400 主屏</div><div class="track"><div class="fill g"></div></div><div class="n">2.1 MP</div></div>
+      <div class="bar-row"><div class="name">单块 8K Mosaic</div><div class="track"><div class="fill a"></div></div><div class="n">33.2 MP</div></div>
+      <div class="bar-row"><div class="name">三墙 + 主屏合计</div><div class="track"><div class="fill t"></div></div><div class="n">101.6 MP</div></div>
+    </div>
+    <div class="compare">
+      <div class="c"><strong>12.3×</strong><span>相当于同时开着 12 块 4K 当桌面</span></div>
+      <div class="c"><strong>387 MB</strong><span>仅 32bit 桌面帧缓冲，不含窗口后备缓冲</span></div>
+      <div class="c"><strong>0% 3D</strong><span>截图里 GPU 空闲，合成开销往往不进 3D 条</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="compat">
+  <div class="sec-h">
+    <h2>驱动和系统搭不搭</h2>
+    <p>Xeon w5-3435X 是 2023 的工作站 CPU，21H1 在它上市前就已经停服。</p>
+  </div>
+  <div class="panel" style="overflow:auto;">
+    <table class="matrix">
+      <thead>
+        <tr><th>组合</th><th>状态</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Win10 21H1 19043 + 581.80</td><td><span class="tag no">不匹配</span></td><td>当前现场。驱动能装上，但不在 R580 主力验证集；OS 2021-12 已停服。</td></tr>
+        <tr><td>Win10 22H2 19045 + 581.80</td><td><span class="tag yes">建议先走</span></td><td>已确认可升级。干净重装同一支 RTX Enterprise，排除脏安装。</td></tr>
+        <tr><td>22H2 + 上一支 Production Branch</td><td><span class="tag mid">A/B 备用</span></td><td>NVCP 仍卡再试 R565 / R550。拼屏场景有时旧生产分支更稳。</td></tr>
+        <tr><td>Game Ready 驱动</td><td><span class="tag no">不要</span></td><td>没有 Mosaic / Sync 工作站验证路径。</td></tr>
+        <tr><td>Education 22H2 支持窗口</td><td><span class="tag mid">到 2026-10-13</span></td><td>距诊断日约一个月。之后客户端只剩 Windows 11 一条路。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="causes">
+  <div class="sec-h">
+    <h2>根因排序</h2>
+    <p>每条都对应截图里能对上的字段，以及下一步怎么处理。</p>
+  </div>
+  <div class="causes">
+    <article class="cause p1">
+      <div class="rank">P1</div>
+      <div class="body">
+        <h3>DWM 仍在合成三块 8K 扩展桌面</h3>
+        <p>主屏虽是 1080p，扩展模式把约 1.02 亿像素都交给 dwm.exe。拖窗口、开控制面板发黏，经常是这条，而不是 GPU 3D 打满。</p>
+        <div class="meta3">
+          <div><b>证据</b>显示设置：扩展桌面 + 三路 7680×4320 Mosaic</div>
+          <div><b>验证</b>出画改独占后，操作席拖拽应明显跟手</div>
+          <div><b>处理</b>每墙一个 DX11 全屏独占 HWND</div>
+        </div>
+      </div>
+    </article>
+    <article class="cause p1">
+      <div class="rank">P1</div>
+      <div class="body">
+        <h3>操作系统过旧：21H1 + 2023 CPU + 2025 驱动</h3>
+        <p>19043 已停服。在旧内核上叠 R580，控制面板和 WDDM 行为都不在厂商当前测试矩阵里。</p>
+        <div class="meta3">
+          <div><b>证据</b>关于本机：21H1 / 19043.1466；CPU Xeon w5-3435X</div>
+          <div><b>验证</b>升 22H2 后对比 nvcplui 打开耗时</div>
+          <div><b>处理</b>先升 19045，再干净重装 581.80</div>
+        </div>
+      </div>
+    </article>
+    <article class="cause p2">
+      <div class="rank">P2</div>
+      <div class="body">
+        <h3>T400 + A4000 混装，加重枚举</h3>
+        <p>两代卡同一个 WDDM 会话。主屏已在 T400，这条不是「设错主屏」，而是控制面板和驱动要同时问两代芯片。</p>
+        <div class="meta3">
+          <div><b>证据</b>任务管理器四块 GPU；显示设置主屏 1920×1080</div>
+          <div><b>验证</b>PhysX / OpenGL 渲染 GPU 是否指向 A4000</div>
+          <div><b>处理</b>保持分工：T400 只操作，A4000 只出画</div>
+        </div>
+      </div>
+    </article>
+    <article class="cause p2">
+      <div class="rank">P2</div>
+      <div class="body">
+        <h3>Dynamic Streaming 预设偏流媒体，不是 V-Sync / 电源的问题</h3>
+        <p>垂直同步开着，是为了避免画面撕裂，应保持。电源「最高性能优先」是为了解码渲染不被 GPU 降频拖垮，必须保持。ECC 关、图形+计算模式也对，不要动。3D 全局预设「Workstation App - Dynamic Streaming」面向远程/流式工作站，会带上「颜色索引覆盖 8 bpp」，和本地三路 8K 出画不完全同一条路；若要改预设，不要把垂直同步和电源一并改掉。操作席发黏的主因仍是 DWM 在合成三块 8K 扩展桌面；防撕裂的正确补强是墙上全屏独占 + 同步卡帧锁，而不是关 V-Sync。</p>
+        <div class="meta3">
+          <div><b>证据</b>管理 3D 设置：Dynamic Streaming、垂直同步开、最高性能优先</div>
+          <div><b>验证</b>V-Sync、电源两项保持不变；出画改独占后看是否还撕、操作席是否跟手</div>
+          <div><b>处理</b>预设可评估；垂直同步、最高性能优先不关</div>
+        </div>
+      </div>
+    </article>
+    <article class="cause p4">
+      <div class="rank">OK</div>
+      <div class="body">
+        <h3>同步显示器：1 主时钟 + 2 从时钟</h3>
+        <p>计时服务器选「在本系统上」，高亮的 Mosaic 是主时钟；下面勾选的两路是从时钟，锁定到主时钟。这是三张 A4000 的正规主从关系，不是漏锁第三路。不要把主时钟再勾进从列表。NVCP 慢来自 13 路拓扑枚举，不是主从没设完。</p>
+        <div class="meta3">
+          <div><b>证据</b>同步显示器：本系统计时；勾选 2 路 7680×4320@59.999</div>
+          <div><b>验证</b>三块墙扫描同步、无接缝快慢差</div>
+          <div><b>处理</b>保持主从；T400 不要进锁组</div>
+        </div>
+      </div>
+    </article>
+    <article class="cause p4">
+      <div class="rank">OK</div>
+      <div class="body">
+        <h3>单卡 Mosaic 拓扑本身合理</h3>
+        <p>三张 A4000 各自 2×2、不跨卡拼屏，每卡 DP 0/1/2/3 对称占用，ECC 已关。符合 NVIDIA 口序建议。Mosaic 显示器-3 对应 A4000(1)、显示器-1 对应 A4000(2)、显示器-2 对应 A4000(3)——编号交叉，不要改成跨卡一张超大桌面。</p>
+        <div class="meta3">
+          <div><b>证据</b>设置 Mosaic 模式：三块 7680×4320，口 2–13</div>
+          <div><b>验证</b>保持每卡四口、不跨 GRID</div>
+          <div><b>处理</b>无需为「优化」去拆拼屏</div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="fix">
+  <div class="sec-h">
+    <h2>分阶段方案</h2>
+    <p>按这个顺序做。同步卡不要拆，主屏不要改到 8K 墙上。</p>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="num">1</div><div class="box"><h3>升到 Windows 10 22H2（19045）</h3><p>先装齐主板芯片组 / ME / LAN，再装 GPU 驱动。不要在 19043 上继续叠驱动。Education 22H2 支持到 2026-10-13，之后规划 Windows 11。</p></div></div>
+    <div class="step"><div class="num">2</div><div class="box"><h3>DDU 安全模式干净安装 RTX Enterprise 581.80</h3><p>与现场同一支 32.0.15.8180，先排除旧系统脏安装。对比 NVIDIA 控制面板打开时间和桌面拖拽。仍卡再试上一支 Production Branch，不上 Game Ready。</p></div></div>
+    <div class="step"><div class="num">3</div><div class="box"><h3>保持 T400 1080p 为主屏</h3><p>已经确认，不必再改。操作、控制面板、浏览器只留在这块屏。3D 设置里 OpenGL / Vulkan 渲染 GPU 指向 A4000；PhysX 不要挂在 T400。</p></div></div>
+    <div class="step"><div class="num">4</div><div class="box"><h3>3D：垂直同步和电源不要关</h3><p>垂直同步保持「开」，用来避免画面撕裂。电源管理保持「最高性能优先」，否则 GPU 可能降频，解码/渲染会不够。ECC 保持关，利用率保持「图形和计算」。若要动全局预设，只评估是否离开 Dynamic Streaming，不要连带关掉上面两项。防撕裂又要操作席跟手：墙上走全屏独占，帧锁交给同步卡，而不是关 V-Sync。</p></div></div>
+    <div class="step"><div class="num">5</div><div class="box"><h3>每块 8K 墙一个 DX11 全屏独占窗口</h3><p>窗口模式和无边框假全屏仍走 DWM，同步卡也锁不住窗口内容。HWND 要落到对应 A4000 的 Mosaic 输出上：口 2–5 / 6–9 / 10–13，不要盖住 T400 的显示器 1。</p></div></div>
+    <div class="step"><div class="num">6</div><div class="box"><h3>保持同步主从，不要把主时钟勾进从列表</h3><p>「同步显示器」：计时服务器 = 当前选中/高亮的 Mosaic（主时钟）；勾选的是其他要锁定到它的 Mosaic（从时钟）。现场 1 主 2 从即三墙齐。无外部 Genlock 时保持「在本系统上」。T400 不进锁组。</p></div></div>
+    <div class="step"><div class="num">7</div><div class="box"><h3>少开 NVIDIA 控制面板</h3><p>改拓扑用 configureMosaic.exe，日常用 nvidia-smi / NVWMI。控制面板枚举 13 口 + Sync，不适合当常驻工具。</p></div></div>
+  </div>
+</section>
+
+<section id="dx11">
+  <div class="sec-h">
+    <h2>DX11 全屏独占：窗口怎么建</h2>
+    <p>有同步卡时必须走真独占。三张 A4000、各拼一块 8K = 三个 HWND、三套 Device / SwapChain。不要一个窗口铺三块墙。</p>
+  </div>
+  <div class="panel" style="margin-bottom:16px;">
+    <svg class="diagram" viewBox="0 0 1040 260" role="img" aria-label="三墙三窗口独占">
+      <rect x="16" y="16" width="200" height="228" rx="16" fill="#102830" stroke="#3ee0c9"/>
+      <text x="36" y="48" fill="#3ee0c9" font-size="13">T400 操作席</text>
+      <text x="36" y="78" fill="#eef6f4" font-size="16" font-weight="700">仍给 DWM</text>
+      <text x="36" y="110" fill="#8eabb6" font-size="12">任务栏 / 控制面板</text>
+      <text x="36" y="130" fill="#8eabb6" font-size="12">浏览器 / 设置</text>
+      <rect x="36" y="160" width="160" height="60" rx="10" fill="#07141c" stroke="#3ee0c9"/>
+      <text x="58" y="196" fill="#3ee0c9" font-size="13">1920×1080 主屏</text>
+      <rect x="248" y="16" width="250" height="228" rx="16" fill="#12281c" stroke="#c6ff4d"/>
+      <text x="268" y="48" fill="#c6ff4d" font-size="13">HWND · A4000(1) · 口2–5</text>
+      <text x="542" y="48" fill="#c6ff4d" font-size="13">HWND · A4000(2) · 口6–9</text>
+      <text x="816" y="48" fill="#c6ff4d" font-size="13">HWND · A4000(3) · 口10–13</text>
+      <text x="268" y="80" fill="#eef6f4" font-size="18" font-weight="700">WS_POPUP 独占</text>
+      <text x="268" y="112" fill="#8eabb6" font-size="12">SetFullscreenState(TRUE, out0)</text>
+      <text x="268" y="200" fill="#c6ff4d" font-size="13">7680×4320 绕开 DWM</text>
+      <rect x="522" y="16" width="250" height="228" rx="16" fill="#12281c" stroke="#c6ff4d"/>
+      <text x="542" y="48" fill="#c6ff4d" font-size="13">HWND · A4000(2) · 口6–9</text>
+      <text x="542" y="80" fill="#eef6f4" font-size="18" font-weight="700">WS_POPUP 独占</text>
+      <text x="542" y="112" fill="#8eabb6" font-size="12">SetFullscreenState(TRUE, out1)</text>
+      <text x="542" y="200" fill="#c6ff4d" font-size="13">7680×4320 绕开 DWM</text>
+      <rect x="796" y="16" width="228" height="228" rx="16" fill="#12281c" stroke="#c6ff4d"/>
+      <text x="816" y="48" fill="#c6ff4d" font-size="13">HWND · A4000(3) · 口10–13</text>
+      <text x="816" y="80" fill="#eef6f4" font-size="18" font-weight="700">WS_POPUP 独占</text>
+      <text x="816" y="112" fill="#8eabb6" font-size="12">SetFullscreenState(TRUE, out2)</text>
+      <text x="816" y="200" fill="#c6ff4d" font-size="13">7680×4320 绕开 DWM</text>
+    </svg>
+  </div>
+  <div class="panel">
+    <p style="margin-top:0; color:#c5d9df; line-height:1.7;">NVIDIA 对 Win10 + 同步卡的结论：窗口内容由 DWM 合成，驱动锁不住，墙面会撕。必须让该输出上的应用进入全屏。Win10 还会把 DX11 的「全屏优化」变成假全屏——可执行文件要勾选「禁用全屏优化」。下面 6 步和 NvAPI <code>JoinSwapGroup</code> / <code>BindSwapBarrier</code> <b style="color:var(--phosphor);">全部由墙面播放/渲染软件自己做</b>（nDisplay、TouchDesigner、自研 DX11 播放器）。<code>configureDriver.exe</code> 不能替应用进全屏，也不能改 Mosaic / Sync。</p>
+    <ol style="color:#c5d9df; line-height:1.8;">
+      <li>进程 DPI：<code>SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2)</code>。</li>
+      <li><code>EnumAdapters1</code>，跳过 Description 含 T400 的适配器。每张 A4000 各建一个 Device；传入适配器时 DriverType 必须是 <code>D3D_DRIVER_TYPE_UNKNOWN</code>。</li>
+      <li>Mosaic 在 DXGI 里通常是一个 <code>IDXGIOutput</code>，<code>DesktopCoordinates</code> 为 7680×4320，一般不在 (0,0)。</li>
+      <li><code>CreateWindowExW</code> 用 <code>WS_POPUP | WS_VISIBLE</code>，位置用输出的 RECT。禁止写死 (0,0,7680,4320)。</li>
+      <li><code>CreateSwapChainForHwnd</code>：FLIP_DISCARD、BufferCount ≥ 2、DXGI_SCALING_NONE，先按窗口创建。</li>
+      <li><code>ResizeTarget</code> → <code>SetFullscreenState(TRUE, pOutput)</code>（必须传入该墙输出，不要 NULL）→ <code>ResizeBuffers</code>。</li>
+    </ol>
+    <div class="code-wrap">
+      <div class="code-bar"><span>wall_exclusive.cpp · 每张 A4000 / 每块 Mosaic 调用一次</span><button type="button" id="copyBtn">复制</button></div>
+<pre id="src"><span class="cm">// 三墙就循环三次：三套 HWND + Device + SwapChain，不要一个窗口铺三块墙。</span>
+<span class="kw">#define</span> WIN32_LEAN_AND_MEAN
+<span class="kw">#include</span> &lt;windows.h&gt;
+<span class="kw">#include</span> &lt;d3d11.h&gt;
+<span class="kw">#include</span> &lt;dxgi1_2.h&gt;
+
+<span class="kw">#pragma comment</span>(lib, <span class="st">"d3d11.lib"</span>)
+<span class="kw">#pragma comment</span>(lib, <span class="st">"dxgi.lib"</span>)
+
+<span class="kw">static const</span> <span class="ty">UINT</span> kW = 7680, kH = 4320;
+
+<span class="ty">HWND</span> <span class="fn">CreateWallWindow</span>(<span class="ty">HINSTANCE</span> hi, <span class="kw">const</span> <span class="ty">RECT</span>&amp; rc, <span class="ty">int</span> index) {
+    <span class="ty">wchar_t</span> title[64];
+    swprintf(title, 64, <span class="st">L"Mosaic Wall %d"</span>, index);
+    <span class="kw">return</span> <span class="fn">CreateWindowExW</span>(
+        WS_EX_APPWINDOW,
+        <span class="st">L"WallExclusive"</span>, title,
+        WS_POPUP | WS_VISIBLE,          <span class="cm">// 不要 WS_OVERLAPPEDWINDOW / WS_EX_LAYERED</span>
+        rc.left, rc.top,                <span class="cm">// 来自 IDXGIOutput::GetDesc().DesktopCoordinates</span>
+        rc.right - rc.left, rc.bottom - rc.top,
+        <span class="kw">nullptr</span>, <span class="kw">nullptr</span>, hi, <span class="kw">nullptr</span>);
+}
+
+<span class="cm">// 传入该 A4000 的 IDXGIAdapter1*，DriverType 必须 UNKNOWN。</span>
+<span class="ty">HRESULT</span> <span class="fn">CreateExclusiveOnOutput</span>(
+    <span class="ty">IDXGIFactory2</span>* factory2, <span class="ty">IDXGIAdapter1</span>* adapter,
+    <span class="ty">IDXGIOutput</span>* output, <span class="ty">HWND</span> hwnd,
+    <span class="ty">ID3D11Device</span>** outDev, <span class="ty">IDXGISwapChain1</span>** outSc)
+{
+    <span class="ty">D3D_FEATURE_LEVEL</span> fl;
+    <span class="ty">ID3D11Device</span>* dev = <span class="kw">nullptr</span>;
+    <span class="ty">ID3D11DeviceContext</span>* ctx = <span class="kw">nullptr</span>;
+    <span class="ty">HRESULT</span> hr = <span class="fn">D3D11CreateDevice</span>(
+        adapter, D3D_DRIVER_TYPE_UNKNOWN, <span class="kw">nullptr</span>,
+        D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+        <span class="kw">nullptr</span>, 0, D3D11_SDK_VERSION, &amp;dev, &amp;fl, &amp;ctx);
+    <span class="kw">if</span> (FAILED(hr)) <span class="kw">return</span> hr;
+
+    <span class="ty">DXGI_SWAP_CHAIN_DESC1</span> sd = {};
+    sd.Width = kW; sd.Height = kH;
+    sd.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+    sd.SampleDesc.Count = 1;
+    sd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT;
+    sd.BufferCount = 2;
+    sd.Scaling = DXGI_SCALING_NONE;
+    sd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+    sd.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH;
+
+    <span class="ty">IDXGISwapChain1</span>* sc = <span class="kw">nullptr</span>;
+    hr = factory2-&gt;<span class="fn">CreateSwapChainForHwnd</span>(dev, hwnd, &amp;sd, <span class="kw">nullptr</span>, <span class="kw">nullptr</span>, &amp;sc);
+    <span class="kw">if</span> (FAILED(hr)) <span class="kw">return</span> hr;
+    factory2-&gt;<span class="fn">MakeWindowAssociation</span>(hwnd, DXGI_MWA_NO_ALT_ENTER);
+
+    <span class="ty">DXGI_MODE_DESC</span> mode = {};
+    mode.Width = kW; mode.Height = kH;
+    mode.RefreshRate = { 60, 1 };
+    mode.Format = DXGI_FORMAT_B8G8R8A8_UNORM;
+    sc-&gt;<span class="fn">ResizeTarget</span>(&amp;mode);
+    hr = sc-&gt;<span class="fn">SetFullscreenState</span>(TRUE, output);  <span class="cm">// 必须传该墙 IDXGIOutput，不要 NULL</span>
+    <span class="kw">if</span> (FAILED(hr)) <span class="kw">return</span> hr;
+    <span class="kw">return</span> sc-&gt;<span class="fn">ResizeBuffers</span>(0, kW, kH, DXGI_FORMAT_UNKNOWN,
+        DXGI_SWAP_CHAIN_FLAG_ALLOW_MODE_SWITCH);
+}</pre>
+    </div>
+    <h3 style="margin:18px 0 10px;">容易错的点</h3>
+    <div class="donts">
+      <div class="dont"><b>一个窗口画三块墙</b><span>DX11 隐式 API 做不到跨三张卡独占。三墙三套 Device。</span></div>
+      <div class="dont"><b>窗口建在 (0,0)</b><span>原点是 T400 主屏，独占会抢走操作席。用 DesktopCoordinates。</span></div>
+      <div class="dont"><b>D3D11CreateDevice(nullptr, HARDWARE)</b><span>系统替你选卡，可能绑到错误 GPU。必须传入 A4000 适配器。</span></div>
+      <div class="dont"><b>WS_OVERLAPPEDWINDOW / 标题栏</b><span>进不了独占，任务栏还在，同步屏障挂不上。</span></div>
+      <div class="dont"><b>创建时直接 Windowed = FALSE</b><span>微软建议先窗口再 SetFullscreenState；模式不支持会黑屏。</span></div>
+      <div class="dont"><b>SetFullscreenState 后不 ResizeBuffers</b><span>flip model 的 Present 会失败。</span></div>
+      <div class="dont"><b>无边框铺满但仍窗口 Present</b><span>Independent Flip 能减轻操作席卡顿，锁不住同步卡（NVIDIA KB 4662）。</span></div>
+      <div class="dont"><b>Device 建在 T400 上</b><span>4GB 入门卡会被打满，三张 A4000 闲着。</span></div>
+    </div>
+    <h3 style="margin:22px 0 10px;">怎么确认已经独占</h3>
+    <div class="donts">
+      <div class="do dont"><b>GetFullscreenState == TRUE</b><span>该 swap chain 已进入全屏状态（应用自己查）。</span></div>
+      <div class="do dont"><b>8K 墙上没有任务栏</b><span>主屏已在 T400，通常满足。</span></div>
+      <div class="do dont"><b>操作席拖拽跟手</b><span>三墙离开桌面合成后，1080p 应明显比现在跟手。</span></div>
+      <div class="do dont"><b>墙上 HUD：Joined</b><span>NVIDIA 论坛：选项 7 指示器用于看 desktop composition；非全屏时 swap group 会 pending。本机窗口出画未见该 HUD。</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="hud">
+  <div class="sec-h">
+    <h2>configureDriver 2.8：本机实测与资料原文</h2>
+    <p>机器：SERVER-WY76XDAC。工具：<code>C:\work\configureDriver\configureDriver.exe</code> 版本 2.8 (34731396)。</p>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0;">本机已跑出来的</h3>
+    <table class="matrix">
+      <thead><tr><th>操作</th><th>结果</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>管理员 <code>-s 7</code></td>
+          <td><code>IndicatorControl=8257 (0x00002041)</code>。无管理员时曾报 <code>NVAPI_INVALID_USER_PRIVILEGE: unable to write setting: IndicatorControl</code>。</td>
+        </tr>
+        <tr>
+          <td>再 <code>-s 8</code></td>
+          <td><code>IndicatorControl=12385 (0x00003061)</code></td>
+        </tr>
+        <tr>
+          <td>无参数进菜单</td>
+          <td>0–17 列表不标 On/Off。NOTE 每次都打印。</td>
+        </tr>
+        <tr>
+          <td>菜单 <code>all</code></td>
+          <td>当时只有 <code>IndicatorControl=12385 (0x00003061)</code> 有值；其余键空；四张卡 Sync tweaking / P2P 为 <code>NOT SET</code>。</td>
+        </tr>
+        <tr>
+          <td>再 <code>-s 7</code>、<code>-s 8</code>、菜单输入 <code>8</code></td>
+          <td>仍是 <code>12385 (0x00003061)</code>，关不掉。</td>
+        </tr>
+        <tr>
+          <td>重启后再 <code>all</code></td>
+          <td>仍是 <code>12385 (0x00003061)</code></td>
+        </tr>
+        <tr>
+          <td>GrandMapping 出画</td>
+          <td>窗口 + 标题栏 + 任务栏；墙上「GrandMapping未授权」。未见 NVIDIA HUD。</td>
+        </tr>
+        <tr>
+          <td><code>--list 7</code>（删之前）</td>
+          <td>Option 7 … <code>SET</code></td>
+        </tr>
+        <tr>
+          <td>管理员 <code>--delete 7</code></td>
+          <td><code>IndicatorControl=4128 (0x00001020)</code>。随后 <code>--list 7</code> → Option 7 <code>NOT SET</code>。</td>
+        </tr>
+        <tr>
+          <td>管理员 <code>--delete 8</code></td>
+          <td><code>IndicatorControl=</code>（空）。随后 <code>--list 8</code> → Option 8 <code>NOT SET</code>。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin:22px 0 10px;">关掉 7 / 8（本机已验证）</h3>
+    <p style="color:#c5d9df; line-height:1.7;">来自本机 <code>-h</code>：<code>-d &lt;id&gt;, --delete &lt;id&gt; - delete configureDriver driver setting option #&lt;id&gt;</code>。示例原文有 <code>configureDriver.exe --delete 0</code>。</p>
+    <div class="cmd">cd /d C:\work\configureDriver
+configureDriver.exe --delete 7
+configureDriver.exe --delete 8</div>
+    <p style="color:#c5d9df; line-height:1.7;">作用（本机回显）：<code>--delete 7</code> 去掉选项 7，<code>IndicatorControl</code> 从当时的 <code>0x3061</code> 变为 <code>4128 (0x00001020)</code>，<code>--list 7</code> 为 NOT SET。<code>--delete 8</code> 再去掉选项 8，<code>IndicatorControl=</code> 变空，<code>--list 8</code> 为 NOT SET。核对：</p>
+    <div class="cmd">configureDriver.exe --list 7
+configureDriver.exe --list 8</div>
+    <p style="color:var(--muted); font-size:13px; line-height:1.6; margin:0;">本机 <code>-h</code>：选项 7 的 --set 默认掩码为 <code>IndicatorControl: 8257 (0x00002041)</code>，选项 8 为 <code>4129 (0x00001021)</code>。先开 7 再开 8 后的 <code>0x3061</code> 等于 <code>0x2041 | 0x1021</code>。<code>-s</code> / 菜单再选 8 关不掉；要关用 <code>--delete</code>。本机未跑 <code>--purge</code>、菜单 <code>reset</code>。</p>
+
+    <h3 style="margin:22px 0 10px;">本机 <code>-h</code> 与其它原文</h3>
+    <ul style="color:#c5d9df; line-height:1.8; margin:0;">
+      <li>菜单 7：<code>Enable a lightweight desktop composition indicator (needs reboot/log off-on to taking effect)</code></li>
+      <li>菜单 8：<code>Enable the SwapGroupPresentIndicator for DirectX</code></li>
+      <li><code>-s &lt;id&gt;, --set &lt;id&gt;</code> set 编号项；<code>-l &lt;id&gt;, --list &lt;id&gt;</code> 显示编号项状态</li>
+      <li><code>-p, --purge</code> delete all configureDriver driver settings（本机未跑）</li>
+      <li>NVIDIA 论坛：#7 指示器看 desktop composition；非全屏或 DWM 活动时 swap group 会 pending</li>
+      <li>Foundry：<code>configureDriver.exe --delete 10</code> 关选项 10（OpenGL PrePresentWait）</li>
+    </ul>
+  </div>
+</section>
+
+<section id="check">
+  <div class="sec-h">
+    <h2>验证清单</h2>
+    <p>勾选会记在本机浏览器里，方便现场对照。此页无外链，可直接用浏览器打开。</p>
+  </div>
+  <div class="checks" id="checks">
+    <div class="check"><input id="c1" type="checkbox"><label for="c1">Windows 已到 22H2（19045），芯片组驱动已装<small>不要停在 19043 上重装 GPU 驱动交差</small></label></div>
+    <div class="check"><input id="c2" type="checkbox"><label for="c2">DDU 后干净安装 RTX Enterprise 581.80<small>对比 NVCP 打开耗时和桌面拖拽</small></label></div>
+    <div class="check"><input id="c3" type="checkbox"><label for="c3">T400 1080p 仍是主显示器<small>任务栏、设置、浏览器不在 8K 墙上</small></label></div>
+    <div class="check"><input id="c4" type="checkbox"><label for="c4">OpenGL / Vulkan / PhysX 不挂在 T400<small>3D 设置里指向 A4000</small></label></div>
+    <div class="check"><input id="c9" type="checkbox"><label for="c9">垂直同步保持开，电源保持最高性能优先<small>防撕裂、保解码渲染。不要为了「不卡」去关这两项；卡顿靠独占出画和满锁 Sync 解决</small></label></div>
+    <div class="check"><input id="c5" type="checkbox"><label for="c5">三块 8K 墙各有一个 DX11 独占 HWND<small>分别对应口 2–5、6–9、10–13；不要盖住显示器 1</small></label></div>
+    <div class="check"><input id="c6" type="checkbox"><label for="c6">同步主从为 1 主时钟 + 2 从时钟<small>高亮 = 主；勾选 = 从。不要把主时钟再勾进「锁定到服务器」列表</small></label></div>
+    <div class="check"><input id="c7" type="checkbox"><label for="c7">解码 / 渲染只打在三张 A4000<small>nvidia-smi 里 T400 接近空闲</small></label></div>
+    <div class="check"><input id="c8" type="checkbox"><label for="c8">日常不再把 NVCP 当常驻工具<small>改拓扑用 configureMosaic.exe</small></label></div>
+    <div class="check"><input id="c10" type="checkbox"><label for="c10">configureDriver：开用 -s 7/8；关用 --delete 7 / --delete 8<small>本机已验证。-s 关不掉。核对 --list 7 / --list 8 为 NOT SET。未跑 --purge</small></label></div>
+  </div>
+  <footer>
+    依据现场截图整理：驱动 32.0.15.8180 / 581.80、OS 19043.1466、Mosaic 口 2–13 对称 2×2、T400 为显示器 1、同步显示器 1 主 2 从、3D 预设 Dynamic Streaming、垂直同步开（防撕裂）、最高性能优先（保解码）、出画为 GrandMapping 窗口路径（无 NVIDIA HUD）。单文件离线报告。
+  </footer>
+</main>
+</div>
+<script>
+(function () {
+  const tabs = document.querySelectorAll(".term-tabs button");
+  tabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      tabs.forEach((b) => b.classList.remove("on"));
+      btn.classList.add("on");
+      document.querySelectorAll(".term-pane").forEach((p) => p.classList.remove("on"));
+      document.getElementById("pane-" + btn.dataset.tab).classList.add("on");
+    });
+  });
+  const nav = document.querySelectorAll("nav a");
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      nav.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+    });
+  }, { rootMargin: "-40% 0px -50% 0px" });
+  ["top","topo","nvcp","terms","pixels","compat","causes","fix","dx11","hud","check"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
+  });
+  const src = document.getElementById("src");
+  document.getElementById("copyBtn").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(src.innerText);
+      document.getElementById("copyBtn").textContent = "已复制";
+      setTimeout(() => document.getElementById("copyBtn").textContent = "复制", 1200);
+    } catch (err) {}
+  });
+  document.querySelectorAll("#checks input").forEach((box) => {
+    box.checked = localStorage.getItem(box.id) === "1";
+    box.addEventListener("change", () => localStorage.setItem(box.id, box.checked ? "1" : "0"));
+  });
+})();
+</script>
+</body>
+</html>

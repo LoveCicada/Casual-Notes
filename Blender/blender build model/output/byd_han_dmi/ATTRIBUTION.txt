@@ -1,0 +1,26 @@
+2023 BYD Han DM-p 3D model
+==========================
+
+Uploader:     Ddiaz Design (@ddiaz-design)
+Title:        2023 BYD Han DM-p
+Source:       https://sketchfab.com/3d-models/2023-byd-han-dm-p-262fad42369a4a9c8c3371b7dfbc922f
+Local archive: assets/han_dmi/2023-byd-han-dm-p.zip
+Extracted FBX: assets/han_dmi/sketchfab/source/extracted/FINAL_MODEL.fbx
+
+The listing credits a Racing Master 3D model. Ddiaz Design states the
+Sketchfab account is a reference repository and not for commercial use.
+This project uses the file the user downloaded from Sketchfab for local
+studio lighting and stills only.
+
+Same-generation body as 2024 Han DM-i Honor (4975 x 1910 x 1495 mm).
+DM-p bumper / exhaust details differ from DM-i Honor.
+
+BYD, Han, and the dragon emblem are trademarks of BYD Company Ltd.
+This project does not add extra trademark textures beyond those already
+in the downloaded mesh.
+
+Demo audio:
+  assets/audio/HELL.mp3
+  User-supplied local file, mixed under output/byd_han_dmi/demo.mp4
+  as background music only (fade in/out, trimmed to video length).
+  This project does not claim redistribution rights for the track.

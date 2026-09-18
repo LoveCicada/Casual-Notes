@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 控 Blender → GrandMapping → 截图评测 · 调研站</title>
+  <style>
+    :root {
+      --bg: #12141a;
+      --bg-2: #0e1016;
+      --panel: #1c1f27;
+      --panel-2: #161920;
+      --line: #2c3140;
+      --line-2: #3a4154;
+      --text: #e8eaef;
+      --muted: #9aa3b5;
+      --accent: #5b8cff;
+      --accent-2: #7aa2ff;
+      --red: #e24b4b;
+      --green: #3dcc7a;
+      --orange: #e8a54b;
+      --purple: #b07cff;
+      --cyan: #3ec8d4;
+      --black: #0a0b0e;
+      --shadow: 0 12px 40px rgba(0,0,0,.35);
+      --nav-w: 248px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+      background:
+        radial-gradient(1200px 500px at 80% -10%, rgba(91,140,255,.12), transparent 50%),
+        radial-gradient(900px 400px at 0% 20%, rgba(176,124,255,.08), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.62;
+    }
+    a { color: var(--accent-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, .mono {
+      font-family: Consolas, "Cascadia Mono", "Sarasa Mono SC", monospace;
+      font-size: .92em;
+    }
+    code {
+      background: #10131a;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: var(--nav-w) 1fr;
+      min-height: 100vh;
+    }
+    nav.toc {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      background: rgba(14,16,22,.92);
+      border-right: 1px solid var(--line);
+      padding: 22px 14px 40px;
+    }
+    nav.toc .brand {
+      font-size: 12px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    nav.toc h1 {
+      font-size: 15px;
+      margin: 0 0 18px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    nav.toc a {
+      display: block;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      text-decoration: none;
+      border-left: 2px solid transparent;
+    }
+    nav.toc a:hover { background: rgba(91,140,255,.08); color: var(--text); }
+    nav.toc a.active {
+      color: var(--text);
+      background: rgba(91,140,255,.14);
+      border-left-color: var(--accent);
+    }
+    main { padding: 28px 40px 80px; max-width: 1180px; }
+    .hero {
+      background: linear-gradient(180deg, rgba(91,140,255,.08), transparent 70%);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 28px 28px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+    .hero .kicker {
+      color: var(--cyan);
+      font-size: 12px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .hero h1 {
+      margin: 8px 0 12px;
+      font-size: 30px;
+      font-weight: 750;
+      line-height: 1.25;
+    }
+    .hero p.lead { margin: 0 0 18px; color: var(--muted); max-width: 920px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .badge.go { color: var(--green); border-color: rgba(61,204,122,.35); }
+    .badge.warn { color: var(--orange); border-color: rgba(232,165,75,.4); }
+    .badge.stop { color: var(--red); border-color: rgba(226,75,75,.4); }
+    .badge.info { color: var(--accent-2); border-color: rgba(91,140,255,.4); }
+    section {
+      margin: 42px 0;
+      scroll-margin-top: 18px;
+    }
+    section > h2 {
+      font-size: 22px;
+      margin: 0 0 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    section > h2 .num {
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: .08em;
+      margin-right: 8px;
+    }
+    h3 { font-size: 16px; margin: 22px 0 8px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h3 { margin-top: 0; }
+    .card.rec { outline: 1px solid rgba(61,204,122,.45); }
+    .why {
+      font-size: 13px;
+      color: var(--muted);
+      border-left: 3px solid var(--accent);
+      padding: 6px 0 6px 12px;
+      margin: 8px 0 16px;
+    }
+    table {
+      width: 100%;
+      min-width: 640px;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: var(--panel);
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    th { background: #151821; color: var(--muted); font-weight: 650; font-size: 12px; letter-spacing: .04em; }
+    tr:last-child td { border-bottom: none; }
+    .score {
+      height: 8px;
+      background: #10131a;
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .score > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+    }
+    .score.low > span { background: var(--red); }
+    .score.mid > span { background: var(--orange); }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #10131a;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--green); }
+    .pill.no { color: var(--red); }
+    .pill.mid { color: var(--orange); }
+    .heat {
+      display: grid;
+      gap: 8px;
+    }
+    .heat-row {
+      display: grid;
+      grid-template-columns: 160px 1fr 90px;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .bar {
+      height: 18px;
+      background: #10131a;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+    }
+    .bar > i {
+      display: block;
+      height: 100%;
+    }
+    .have { background: linear-gradient(90deg, #1a6b44, var(--green)); }
+    .gap { background: linear-gradient(90deg, #7a2a2a, var(--red)); }
+    .partial { background: linear-gradient(90deg, #7a5a1a, var(--orange)); }
+    .stage-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    .stage-tabs button {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+    }
+    .stage-tabs button.on {
+      border-color: var(--accent);
+      background: rgba(91,140,255,.16);
+    }
+    .arch-wrap {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      overflow-x: auto;
+    }
+    .arch-wrap svg { display: block; width: 100%; height: auto; }
+    .table-wrap { overflow-x: auto; border-radius: 12px; }
+    .loop {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 14px;
+      background: var(--black);
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+    .loop .node {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line-2);
+      background: var(--panel);
+      font-size: 13px;
+      font-weight: 650;
+      min-width: 110px;
+      text-align: center;
+      animation: pulse 2.8s ease-in-out infinite;
+    }
+    .loop .node:nth-child(3) { animation-delay: .4s; }
+    .loop .node:nth-child(5) { animation-delay: .8s; }
+    .loop .node:nth-child(7) { animation-delay: 1.2s; }
+    .loop .node:nth-child(9) { animation-delay: 1.6s; }
+    .loop .arrow { color: var(--muted); }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(91,140,255,0); }
+      50% { box-shadow: 0 0 0 4px rgba(91,140,255,.18); }
+    }
+    .gantt { display: grid; gap: 8px; }
+    .gantt-row { display: grid; grid-template-columns: 140px 1fr; gap: 10px; align-items: center; font-size: 13px; }
+    .gantt-track {
+      position: relative;
+      height: 22px;
+      background: #10131a;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+    }
+    .gantt-track span {
+      position: absolute;
+      top: 2px; bottom: 2px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 650;
+      color: #0b0d12;
+    }
+    .weeks {
+      display: grid;
+      grid-template-columns: 140px repeat(8, 1fr);
+      gap: 4px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .check { list-style: none; padding: 0; margin: 0; }
+    .check li {
+      padding: 8px 0 8px 28px;
+      position: relative;
+      border-bottom: 1px dashed var(--line);
+      font-size: 14px;
+    }
+    .check li:before {
+      content: "";
+      width: 14px; height: 14px;
+      border: 2px solid var(--accent);
+      border-radius: 4px;
+      position: absolute;
+      left: 4px; top: 11px;
+    }
+    .callout {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      margin: 14px 0;
+    }
+    .callout.danger { border-color: rgba(226,75,75,.45); }
+    .callout.ok { border-color: rgba(61,204,122,.4); }
+    .callout.warn { border-color: rgba(232,165,75,.45); }
+    .two-tracks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .two-tracks > div { padding: 18px; }
+    .two-tracks .geo { background: rgba(91,140,255,.08); }
+    .two-tracks .content { background: rgba(176,124,255,.08); }
+    .layer {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 12px;
+      margin: 10px 0;
+      align-items: start;
+    }
+    .layer .idx {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--accent);
+    }
+    footer {
+      margin-top: 48px;
+      color: var(--muted);
+      font-size: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+    }
+    .figcap { font-size: 12px; color: var(--muted); margin: 6px 0 16px; }
+    .path { font-size: 12px; word-break: break-all; }
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      nav.toc { position: relative; height: auto; max-height: 168px; padding: 12px 10px 16px; }
+      nav.toc h1 { font-size: 14px; margin-bottom: 8px; }
+      nav.toc a { padding: 4px 8px; font-size: 12px; }
+      main { padding: 16px; overflow-x: hidden; }
+      .grid-2, .grid-3, .grid-4, .two-tracks, .heat-row, .gantt-row { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 18px; }
+      .weeks { display: none; }
+      table { min-width: 520px; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc">
+  <div class="brand">GrandMapping · Doc/blender</div>
+  <h1>AI 控 Blender 调研站</h1>
+  <a href="#s0">0. 一句话结论</a>
+  <a href="#s1">1. 现场问题</a>
+  <a href="#s2">2. 端到端架构</a>
+  <a href="#s3">3. Skill 生态</a>
+  <a href="#s4">4. GrandMapping 现状</a>
+  <a href="#s5">5. 三种路线</a>
+  <a href="#s6">6. 导出检查清单</a>
+  <a href="#s7">7. 四层截图评测</a>
+  <a href="#s8">8. 最小新增接口</a>
+  <a href="#s9">9. PoC 分期</a>
+  <a href="#s10">10. 风险与边界</a>
+  <a href="#s11">11. 附录</a>
+</nav>
+
+<main>
+<header class="hero" id="s0">
+  <div class="kicker">Research · 2026-09-09 · 离线可打开</div>
+  <h1>用大模型控制 Blender 建模，导入 GrandMapping，再截播放端画面做闭环评测——可行，但不能一步生成可上屏立体效果。</h1>
+  <p class="lead">
+    前半段（自然语言 → bpy / MCP → 网格）在 2025–2026 已是成熟路径；后半段才是本仓库的硬缺口：GrandMapping 能 Assimp 导入、切片、多机同步播放，但没有无头导入 / 播放端可编程抓帧。LED 超分辨立体效果来自<strong>屏体模型 + 切片投影 + 多机各播一块</strong>，不是 Blender 立体相机。屏体必须参数化脚本 + 现场实测尺寸；文生 3D 只适合装饰与上屏内容资产。
+  </p>
+  <div class="badges">
+    <span class="badge go">控 Blender：可行</span>
+    <span class="badge warn">自动导入：需桥</span>
+    <span class="badge stop">播放端抓帧：缺失</span>
+    <span class="badge info">推荐路径：A 验证 → B PoC → C 真机闭环</span>
+  </div>
+</header>
+
+<section id="s1">
+  <h2><span class="num">01</span>现场问题：多机 LED 超分辨立体 vs Blender 建模</h2>
+  <p>
+    GrandMapping 是面向 LED 超分辨现场的 3D 映射与播控软件。控制端（<code>GrandMapping</code>）编辑模型、切片与时间线；若干播放端（<code>GrandMappingDisplayer</code>）各负责一块物理屏。媒体在舞台上合成后，按切片多边形 warp 到真实 LED。观众看到的「立体」，是几何正确的屏体 + 正确落点的贴图在真实空间中拼出来的，而不是左右眼渲染。
+  </p>
+  <div class="two-tracks">
+    <div class="geo">
+      <h3>轨道 A · 屏体几何</h3>
+      <p>LED 箱体、弧面、柱体、异形屏。必须毫米级匹配现场 BOM / 图纸。大模型一次生成复杂硬表面<strong>失败率高</strong>，应用 primitive + Array + 实测尺寸的参数化 bpy。</p>
+      <p class="muted">对应导入类型 <code>EMTNT_Custom</code>（屏体网格），不是视点模型。</p>
+    </div>
+    <div class="content">
+      <h3>轨道 B · 上屏内容</h3>
+      <p>视频、转场、图层、关键帧。走现有时间线，不走网格 UV 逐帧投影。模型只决定切片拓扑与贴图落点；观感还取决于多机拼接与内容设计。</p>
+      <p class="muted">文生 3D / 转盘渲染更适合做内容资产，而不是屏体。</p>
+    </div>
+  </div>
+  <p class="why">为什么拆两条轨道：把「看起来像 LED 墙的网格」和「这块墙真实有多少个 640×480 箱体」混在一个提示词里，视觉模型会认为成功，现场会接不上。</p>
+
+  <div class="arch-wrap">
+    <svg viewBox="0 0 1100 320" role="img" aria-label="现场拓扑：控制端到多机 LED">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#3ec8d4"/></linearGradient>
+      </defs>
+      <rect x="20" y="90" width="200" height="120" rx="12" fill="#1c1f27" stroke="#5b8cff"/>
+      <text x="120" y="138" text-anchor="middle" fill="#e8eaef" font-size="14" font-weight="700">GrandMapping</text>
+      <text x="120" y="160" text-anchor="middle" fill="#9aa3b5" font-size="11">控制端 · 模型/切片/时间线</text>
+      <path d="M220 150 H310" stroke="url(#g1)" stroke-width="2"/>
+      <text x="265" y="142" text-anchor="middle" fill="#9aa3b5" font-size="10">TCP 30001/02</text>
+      <rect x="310" y="28" width="170" height="72" rx="10" fill="#161920" stroke="#3ec8d4"/>
+      <text x="395" y="58" text-anchor="middle" fill="#e8eaef" font-size="12" font-weight="700">Displayer A</text>
+      <text x="395" y="78" text-anchor="middle" fill="#9aa3b5" font-size="10">GPU0 · 左弧屏</text>
+      <rect x="310" y="118" width="170" height="72" rx="10" fill="#161920" stroke="#3ec8d4"/>
+      <text x="395" y="148" text-anchor="middle" fill="#e8eaef" font-size="12" font-weight="700">Displayer B</text>
+      <text x="395" y="168" text-anchor="middle" fill="#9aa3b5" font-size="10">GPU0 · 正面墙</text>
+      <rect x="310" y="208" width="170" height="72" rx="10" fill="#161920" stroke="#3ec8d4"/>
+      <text x="395" y="238" text-anchor="middle" fill="#e8eaef" font-size="12" font-weight="700">Displayer N</text>
+      <text x="395" y="258" text-anchor="middle" fill="#9aa3b5" font-size="10">侧翼 / 超分辨分块</text>
+      <path d="M480 64 H560" stroke="#3ec8d4" stroke-width="2"/>
+      <path d="M480 154 H560" stroke="#3ec8d4" stroke-width="2"/>
+      <path d="M480 244 H560" stroke="#3ec8d4" stroke-width="2"/>
+      <rect x="560" y="36" width="520" height="250" rx="14" fill="#0a0b0e" stroke="#2c3140"/>
+      <text x="820" y="64" text-anchor="middle" fill="#9aa3b5" font-size="11">真实 LED 墙 · 切片 warp 后的物理输出</text>
+      <path d="M600 230 Q820 90 1070 230" fill="none" stroke="#5b8cff" stroke-width="18" opacity=".35"/>
+      <rect x="620" y="168" width="90" height="78" fill="#1a3a4a" stroke="#3ec8d4"/>
+      <text x="665" y="212" text-anchor="middle" fill="#9aa3b5" font-size="10">A</text>
+      <rect x="720" y="148" width="160" height="98" fill="#1a334a" stroke="#5b8cff"/>
+      <text x="800" y="200" text-anchor="middle" fill="#e8eaef" font-size="12">正面</text>
+      <rect x="890" y="168" width="90" height="78" fill="#1a3a4a" stroke="#3ec8d4"/>
+      <text x="935" y="212" text-anchor="middle" fill="#9aa3b5" font-size="10">N</text>
+      <text x="820" y="268" text-anchor="middle" fill="#e8eaef" font-size="12">立体观感 = 几何正确 × 贴图落点 × 多机同步</text>
+    </svg>
+  </div>
+  <p class="figcap">图 1 · 现场不是「一个 Blender 摄像机看出去」，而是 N 台播放端各 Present 一块物理屏。截图评测必须能拿到每一台的输出，而不是只截控制端 3D 视口。</p>
+</section>
+
+<section id="s2">
+  <h2><span class="num">02</span>端到端架构：建模 → 导入 → 切片播放 → 评测</h2>
+  <p>目标闭环如下。绿反馈改模型，橙反馈改切片 / 屏幕布局。视觉模型是评委，不是尺寸来源。</p>
+  <div class="stage-tabs" id="stageTabs">
+    <button class="on" data-stage="all">全链路</button>
+    <button data-stage="a">1 建模</button>
+    <button data-stage="b">2 导入</button>
+    <button data-stage="c">3 切片播放</button>
+    <button data-stage="d">4 评测</button>
+  </div>
+  <div class="arch-wrap">
+    <svg id="archSvg" viewBox="0 0 1120 360" role="img" aria-label="端到端四段架构">
+      <rect class="st a" x="20" y="50" width="240" height="160" rx="14" fill="#1c1f27" stroke="#b07cff" stroke-width="2"/>
+      <text x="140" y="88" text-anchor="middle" fill="#b07cff" font-size="12" font-weight="700">1 建模</text>
+      <text x="140" y="118" text-anchor="middle" fill="#e8eaef" font-size="13">LLM + bpy / MCP / Flue</text>
+      <text x="140" y="142" text-anchor="middle" fill="#9aa3b5" font-size="11">参数化屏体 + 可选文生内容</text>
+      <text x="140" y="166" text-anchor="middle" fill="#9aa3b5" font-size="11">多视图截图自检</text>
+      <text x="140" y="190" text-anchor="middle" fill="#9aa3b5" font-size="11">导出 glTF / OBJ + JSON</text>
+
+      <rect class="st b" x="300" y="50" width="240" height="160" rx="14" fill="#1c1f27" stroke="#5b8cff" stroke-width="2"/>
+      <text x="420" y="88" text-anchor="middle" fill="#5b8cff" font-size="12" font-weight="700">2 导入</text>
+      <text x="420" y="118" text-anchor="middle" fill="#e8eaef" font-size="13">Assimp · CModel</text>
+      <text x="420" y="142" text-anchor="middle" fill="#9aa3b5" font-size="11">EMTNT_Custom 屏体</text>
+      <text x="420" y="166" text-anchor="middle" fill="#9aa3b5" font-size="11">资源打进 .gsmp</text>
+      <text x="420" y="190" text-anchor="middle" fill="#9aa3b5" font-size="11">今日：UI 对话框</text>
+
+      <rect class="st c" x="580" y="50" width="240" height="160" rx="14" fill="#1c1f27" stroke="#3ec8d4" stroke-width="2"/>
+      <text x="700" y="88" text-anchor="middle" fill="#3ec8d4" font-size="12" font-weight="700">3 切片播放</text>
+      <text x="700" y="118" text-anchor="middle" fill="#e8eaef" font-size="13">ExpandSliceTree</text>
+      <text x="700" y="142" text-anchor="middle" fill="#9aa3b5" font-size="11">CCustomRender warp</text>
+      <text x="700" y="166" text-anchor="middle" fill="#9aa3b5" font-size="11">30002 同步 Play/Seek</text>
+      <text x="700" y="190" text-anchor="middle" fill="#9aa3b5" font-size="11">N 台 Displayer Present</text>
+
+      <rect class="st d" x="860" y="50" width="240" height="160" rx="14" fill="#1c1f27" stroke="#3dcc7a" stroke-width="2"/>
+      <text x="980" y="88" text-anchor="middle" fill="#3dcc7a" font-size="12" font-weight="700">4 评测</text>
+      <text x="980" y="118" text-anchor="middle" fill="#e8eaef" font-size="13">四层截图</text>
+      <text x="980" y="142" text-anchor="middle" fill="#9aa3b5" font-size="11">几何指标 + VLM JSON</text>
+      <text x="980" y="166" text-anchor="middle" fill="#9aa3b5" font-size="11">不达标 → 回建模或切片</text>
+      <text x="980" y="190" text-anchor="middle" fill="#9aa3b5" font-size="11">真立体需现场相机</text>
+
+      <path d="M260 130 H300" stroke="#9aa3b5" stroke-width="2"/>
+      <path d="M540 130 H580" stroke="#9aa3b5" stroke-width="2"/>
+      <path d="M820 130 H860" stroke="#9aa3b5" stroke-width="2"/>
+      <path d="M980 210 C980 270 140 270 140 210" fill="none" stroke="#e8a54b" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="560" y="292" text-anchor="middle" fill="#e8a54b" font-size="12">反馈：几何/UV 问题回建模；接缝/落点问题回切片</text>
+      <text x="560" y="318" text-anchor="middle" fill="#9aa3b5" font-size="11">尺寸误差不能靠「再看一眼截图」修，必须改参数表</text>
+    </svg>
+  </div>
+  <p class="figcap">图 2 · 点击上方阶段可高亮对应块。今日可自动跑通的是第 1 段；第 2 段靠人工或文件桥；第 4 段的播放端 RT 抓取尚未存在。</p>
+  <div class="card" id="stageNote">
+    <h3>全链路要点</h3>
+    <p class="muted" style="margin:0">意图与现场尺寸进入 Agent；Blender 产出网格与元数据；GrandMapping 负责切片与多机；评测分层，避免把控制端预览当成真机效果。</p>
+  </div>
+</section>
+
+<section id="s3">
+  <h2><span class="num">03</span>Blender Skill 生态：哪些能接到本项目</h2>
+  <p>
+    来源：<a href="https://www.meyo123.com/skill/search?ref=www.ai345.info&amp;q=blender" target="_blank" rel="noopener">Deep Skill Finder · blender</a>。
+    分数是「对 GrandMapping LED 闭环的匹配度」，不是下载量。
+  </p>
+  <div class="grid-2">
+    <article class="card">
+      <div class="pill ok">主控通道</div>
+      <h3>官方 Blender MCP / blender-skill</h3>
+      <p>Addon + MCP 进程 + TCP。工具含 <code>execute_blender_code</code>、<code>get_screenshot_of_area_as_image</code>。需 Blender 5.1+。官方强调<strong>无沙箱</strong>，PoC 必须隔离目录。</p>
+      <div class="score"><span style="width:92%"></span></div>
+      <p class="muted">文档：<a href="https://www.blender.org/lab/mcp-server/" target="_blank" rel="noopener">blender.org/lab/mcp-server</a> · <a href="https://projects.blender.org/lab/blender_mcp" target="_blank" rel="noopener">lab/blender_mcp</a></p>
+    </article>
+    <article class="card">
+      <div class="pill ok">导出规范</div>
+      <h3>blender @ivangdavila</h3>
+      <p>Apply Transform、修改器顺序、UV 缝、游戏引擎导出。Assimp 导入前必跑，否则轴/法线/UV 在 D3D 里翻车。</p>
+      <div class="score"><span style="width:88%"></span></div>
+    </article>
+    <article class="card">
+      <div class="pill mid">内容资产</div>
+      <h3>blender-3d-modeling / asset-generator</h3>
+      <p>无头 Blender、转盘视频、电商/教学资产。适合轨道 B 内容，<strong>不适合</strong>屏体毫米精度。</p>
+      <div class="score mid"><span style="width:55%"></span></div>
+    </article>
+    <article class="card">
+      <div class="pill ok">CLI 桥</div>
+      <h3>Flue blender</h3>
+      <p>无 MCP：Agent Shell → <code>blender_bridge.py</code> → bpy → JSON。适合本仓库 Cursor/CLI 直接调正在跑的 Blender。</p>
+      <div class="score"><span style="width:80%"></span></div>
+      <p class="muted"><a href="https://github.com/SFKislev/flue" target="_blank" rel="noopener">SFKislev/Flue</a></p>
+    </article>
+    <article class="card">
+      <div class="pill mid">社区 MCP</div>
+      <h3>ahujasid/blender-mcp 等</h3>
+      <p>工具更多：Poly Haven、Sketchfab、Hyper3D Rodin、Hunyuan3D。神经网格只当装饰/内容，不要当箱体。</p>
+      <div class="score mid"><span style="width:70%"></span></div>
+      <p class="muted"><a href="https://github.com/ahujasid/blender-mcp" target="_blank" rel="noopener">github.com/ahujasid/blender-mcp</a></p>
+    </article>
+    <article class="card">
+      <div class="pill no">低优先</div>
+      <h3>blender-compositing</h3>
+      <p>合成器、校色、绿幕。对 LED 真机评测几乎无用——真机色彩在发送卡/屏体上，不在 Blender 节点树。</p>
+      <div class="score low"><span style="width:18%"></span></div>
+    </article>
+  </div>
+  <h3>建议组合</h3>
+  <p>官方 MCP（或 Flue）控场景 + ivangdavila 导出检查 + 自写「GrandMapping 导出预设」插件（单位米、轴转换、UV、命名、sidecar JSON）。Hunyuan / Rodin 仅生成轨道 B 网格。</p>
+  <p class="why">为什么不把社区 200+ tools 当默认：工具面越大，Agent 越容易用神经生成绕过参数化，屏体尺寸就会漂。先窄工具面，再开放 <code>execute_blender_code</code>。</p>
+
+  <h3>学术侧：视觉闭环已被验证</h3>
+  <div class="grid-2">
+    <div class="card">
+      <h3>LL3M（2025）</h3>
+      <p>多 Agent：规划 / RAG bpy 文档 / 写代码 / VLM critic 看多视图 / 再改。对比单会话 BlenderMCP，几何更稳。证明「截图 → 改脚本」有效，也证明单次生成不够。</p>
+      <p class="muted"><a href="https://arxiv.org/html/2508.08228v1" target="_blank" rel="noopener">arxiv.org/html/2508.08228</a></p>
+    </div>
+    <div class="card">
+      <h3>CodeGen-3D</h3>
+      <p>100 条 Objaverse 提示、六视图、CLIP + GPT-4o 偏好。迭代 Agent 失败率 3–4%，通用 LLM 一次生成可达 21–92%。屏体这种硬表面应默认走迭代 + 参数，而不是零样本。</p>
+      <p class="muted"><a href="https://scholarworks.sjsu.edu/cgi/viewcontent.cgi?article=7835&amp;context=faculty_rsca" target="_blank" rel="noopener">CodeGen-3D PDF</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="s4">
+  <h2><span class="num">04</span>GrandMapping 现状：能做什么 / 缺什么</h2>
+  <p>对照当前仓库（3.0-dev-GPU），不是产品宣传。</p>
+  <div class="heat">
+    <div class="heat-row"><span>网格导入</span><div class="bar"><i class="have" style="width:85%"></i></div><span class="pill ok">已有</span></div>
+    <div class="heat-row"><span>切片展开</span><div class="bar"><i class="have" style="width:80%"></i></div><span class="pill ok">已有</span></div>
+    <div class="heat-row"><span>多机同步播放</span><div class="bar"><i class="have" style="width:82%"></i></div><span class="pill ok">已有</span></div>
+    <div class="heat-row"><span>控制端相机截图</span><div class="bar"><i class="partial" style="width:55%"></i></div><span class="pill mid">仅预览</span></div>
+    <div class="heat-row"><span>Blender 桥</span><div class="bar"><i class="gap" style="width:8%"></i></div><span class="pill no">无</span></div>
+    <div class="heat-row"><span>无头导入 / CLI</span><div class="bar"><i class="gap" style="width:10%"></i></div><span class="pill no">无</span></div>
+    <div class="heat-row"><span>播放端抓帧 API</span><div class="bar"><i class="gap" style="width:12%"></i></div><span class="pill no">无</span></div>
+    <div class="heat-row"><span>Python / MCP</span><div class="bar"><i class="gap" style="width:6%"></i></div><span class="pill no">无</span></div>
+  </div>
+  <p class="figcap">图 3 · 缺口热力图。绿色是可复用能力；红色是闭环评测卡住的点。</p>
+
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>能力</th><th>现状</th><th>代码锚点</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>导入格式</td>
+        <td>UI 过滤 <code>*.obj *.fbx *.gltf *.glb</code>，Assimp 三角化 / 左手 / 法线 / 包围盒</td>
+        <td class="path"><a href="../../Src/Libs/UI/ModelWnd/ImportDialog.cpp">Src/Libs/UI/ModelWnd/ImportDialog.cpp</a> · <a href="../../Src/Libs/GSMedia/RenderCommon/CModel.cpp">CModel.cpp</a></td>
+      </tr>
+      <tr>
+        <td>模型类型</td>
+        <td>屏体 <code>EMTNT_Custom</code>；视点 <code>EMTNT_Sight</code>。导错类型后面切片语义全错。</td>
+        <td class="path"><a href="../../Src/Libs/Common/Common/IModelDataInterface.h">IModelDataInterface.h</a></td>
+      </tr>
+      <tr>
+        <td>内部 AI 出模</td>
+        <td>PanoRoom3D：全景 → ONNX → <code>room.obj</code>。证明网格能进工程，场景是室内布局不是 LED 箱体。</td>
+        <td class="path"><a href="../../Src/Libs/Function/PanoRoom3D/PanoRoomPipeline.hpp">PanoRoomPipeline.hpp</a></td>
+      </tr>
+      <tr>
+        <td>切片</td>
+        <td><code>SplitAlgorithm_CreatePreUnitFromModel</code> / <code>ExpandSliceTree</code>；<code>CCustomRender</code> 把舞台纹理 warp 到物理屏</td>
+        <td class="path"><a href="../../Src/Libs/Function/SplitAlgorithm/SplitAlgorithmExport.h">SplitAlgorithmExport.h</a> · <a href="../../Src/Libs/GSMedia/CustomRender/CustomRender.cpp">CustomRender.cpp</a></td>
+      </tr>
+      <tr>
+        <td>时间线合成</td>
+        <td>解码 → 图层合成到舞台 RT → <strong>之后</strong>才切片。媒体不走网格 UV 逐帧投影。</td>
+        <td class="path"><a href="../图层渲染/时间线多层渲染架构.md">Doc/图层渲染/时间线多层渲染架构.md</a></td>
+      </tr>
+      <tr>
+        <td>多机</td>
+        <td>30001 数据、30002 播控、30003 素材、30004 性能。数据通道与播控无顺序保证。</td>
+        <td class="path"><a href="../../Src/Libs/Net/NetCommon/TransDataDefine.h">TransDataDefine.h</a></td>
+      </tr>
+      <tr>
+        <td>截图</td>
+        <td>控制端虚拟相机 PNG（默认可 1920×1080）。播放端仅 VNC / RenderDoc / 人工。ScreenGrab 工具在库里，未暴露为命令。</td>
+        <td class="path"><a href="../../Src/Libs/UI/ModelViewWnd/CameraWnd/CameraViewFrame.cpp">CameraViewFrame.cpp</a> · <a href="../../Src/Libs/GSMedia/RenderCommon/ScreenGrab.cpp">ScreenGrab.cpp</a></td>
+      </tr>
+      <tr>
+        <td>VNC</td>
+        <td><code>ETDT_VncCommand</code> 启停 UltraVNC，给人看屏，不能批量像素对比。</td>
+        <td class="path"><a href="../VNC设计文档.md">Doc/VNC设计文档.md</a></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="callout warn">
+    <strong>产品事实：</strong>「模型建对了」只保证切片拓扑与贴图落点。立体观感还取决于多机画面拼接、时间线内容和现场光学。评测协议必须分开打分，不能一张「好不好看」糊过去。
+  </div>
+</section>
+
+<section id="s5">
+  <h2><span class="num">05</span>三种路线：推荐 A 验证 → B PoC → C 真机闭环</h2>
+  <div class="grid-3">
+    <article class="card">
+      <div class="pill mid">零改代码</div>
+      <h3>A · 人工桥</h3>
+      <p>Cursor + 官方 MCP 建模型 → 人工导出 glTF → ImportDialog → 人工切片 → 控制端相机截图给 VLM。</p>
+      <p><strong>优点：</strong>一周内证明「AI 能否产出可导入网格」。<br><strong>缺点：</strong>评的是编辑预览，不是 LED 真机。</p>
+    </article>
+    <article class="card rec">
+      <div class="pill ok">推荐 PoC</div>
+      <h3>B · 文件桥</h3>
+      <p>约定 drop 目录 + sidecar JSON（单位 m、轴向、锚点、<code>EMTNT_Custom</code>）。切片走现有 ExpandSliceTree。评测先用控制端截图，播放端暂用 VNC 弱闭环。</p>
+      <p><strong>优点：</strong>对齐 Assimp / .gsmp。<br><strong>缺点：</strong>UI 驱动仍脆，不是真机像素。</p>
+    </article>
+    <article class="card">
+      <div class="pill info">目标架构</div>
+      <h3>C · 编排 Agent</h3>
+      <p>新增两块最小能力：播放端对 Present RT 调 ScreenGrab 回传 PNG；控制端 CLI/TCP 完成 import → slice → play/seek → capture。再加几何指标 + VLM JSON。</p>
+      <p><strong>这才是</strong>「截各机器播放端画面评估是否达预期」。</p>
+    </article>
+  </div>
+  <p class="why">为什么不要一上来做 GrandMapping 全量 MCP：产品是 Qt/C++/D3D11 播控系统，MCP 面太大。先暴露「导入、切片、播控、抓帧」四个动词，Agent 用现有 Cursor 编排即可。</p>
+</section>
+
+<section id="s6">
+  <h2><span class="num">06</span>导出与轴向 / UV 检查清单</h2>
+  <p>Blender Z-up，Assimp 导入带左手转换与 D3D 缓冲。导出环节不干净，后面全是「看起来歪了」的幻觉排查。</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Blender 侧必做</h3>
+      <ul class="check">
+        <li>单位：米。箱体尺寸来自 BOM，禁止「凭感觉 extrude」。</li>
+        <li>全部 Apply Location / Rotation / Scale；修改器 Apply 顺序正确。</li>
+        <li>法线一致、无翻转；必要处 Weighted Normal / 硬化边。</li>
+        <li>UV：每块物理箱体面有稳定岛；接缝与箱体缝对齐，方便棋盘格评测。</li>
+        <li>原点：与 GrandMapping 锚点约定一致（底板中心或指定角点）。</li>
+        <li>导出 glTF 2.0（优先）或三角化 OBJ；嵌入或相对路径纹理。</li>
+        <li>写出 <code>gm-meta.json</code>：单位、up 轴、目标类型、箱体行列、物理尺寸。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>sidecar 元数据草案</h3>
+<pre style="margin:0;background:#10131a;padding:12px;border-radius:8px;overflow:auto;font-size:12px;border:1px solid var(--line)"><code>{
+  "schema": "grandmapping.blender.export/v1",
+  "targetType": "EMTNT_Custom",
+  "unit": "meter",
+  "upAxis": "Z",
+  "forwardAxis": "-Y",
+  "anchor": "base-center",
+  "physical": { "cabinetsX": 8, "cabinetsY": 4,
+                "cabinetMm": [640, 480, 80] },
+  "mesh": "led-wall.glb",
+  "uvSet": "TEXCOORD_0",
+  "notes": "现场图纸 REV-03"
+}</code></pre>
+      <p class="muted" style="margin-top:10px">B 阶段 Agent 只认这份 JSON；缺字段则拒绝导入，避免静默用错类型。</p>
+    </div>
+  </div>
+</section>
+
+<section id="s7">
+  <h2><span class="num">07</span>四层截图评测：避免把 VLM 幻觉当实测</h2>
+  <p>单张「好不好看」不够。立体无法从一张 2D 截图证明。协议分层，指标可重复。</p>
+  <div class="layer"><div class="idx">L1</div><div class="card"><h3>Blender 视口 / EEVEE</h3><p>几何、法线、UV 岛、比例尺棋盘。MCP 已能截 area。迭代成本最低。</p><span class="pill ok">今日可做</span></div></div>
+  <div class="layer"><div class="idx">L2</div><div class="card"><h3>控制端 3D 相机</h3><p><code>CCameraViewFrame::RequestScreenshot</code>。看导入后是否破面、切片展开是否合理。仍是预览，不是 Present。</p><span class="pill mid">今日可做 · 非真机</span></div></div>
+  <div class="layer"><div class="idx">L3</div><div class="card"><h3>播放端 GPU RT</h3><p>每台 Displayer 对 <code>ScreenDisplaySwapChain</code> 输出调 ScreenGrab。才能评多机接缝、错屏、黑边。这是「实测播放端」的最小闭环。</p><span class="pill no">需新命令</span></div></div>
+  <div class="layer"><div class="idx">L4</div><div class="card"><h3>现场相机拍 LED 墙</h3><p>人眼立体代理。固定机位、固定测试图、固定曝光。2D 播放端截图<strong>不能</strong>单独宣称立体成功。</p><span class="pill mid">可选 Phase 3</span></div></div>
+
+  <h3>固定测试图（上屏内容，不要用宣传片开测）</h3>
+  <div class="grid-4">
+    <div class="card">棋盘格 · 接缝与缩放</div>
+    <div class="card">色条 · 发送卡色差</div>
+    <div class="card">十字 + 编号 · 哪台机哪块屏</div>
+    <div class="card">透视网格 · 立体/弧面直线度</div>
+  </div>
+
+  <h3>评分：几何硬指标 + VLM 结构化 JSON</h3>
+<pre style="background:#10131a;padding:12px;border-radius:8px;overflow:auto;font-size:12px;border:1px solid var(--line)"><code>{
+  "pass": false,
+  "scores": {
+    "alignment": 0.62,
+    "brokenFaces": 0.1,
+    "seams": 0.44,
+    "color": 0.8,
+    "promptAdherence": 0.7
+  },
+  "geometry": {
+    "seamPx": 7.2,
+    "gridStraightness": 0.81,
+    "cabinetCountMatch": false
+  },
+  "feedback": ["Displayer B 右缘与 A 错 6px", "箱体列数 8≠现场 10"],
+  "route": "slice"
+}</code></pre>
+  <p class="why">为什么强制 JSON：LL3M / CodeGen-3D 都证明 VLM 适合当 critic，但 LED 现场多了「箱体数量、物理毫米」。几何字段不过，禁止 Agent 只改材质糊弄过去。<code>route</code> 只能是 <code>model</code> / <code>slice</code> / <code>content</code> / <code>measure</code>。</p>
+
+  <div class="loop" aria-hidden="true">
+    <div class="node">意图+尺寸</div><span class="arrow">→</span>
+    <div class="node">bpy 建模</div><span class="arrow">→</span>
+    <div class="node">导入切片</div><span class="arrow">→</span>
+    <div class="node">多机播放</div><span class="arrow">→</span>
+    <div class="node">分层截图</div><span class="arrow">→</span>
+    <div class="node">Judge</div>
+  </div>
+  <p class="figcap">图 4 · 评测闭环动画。Judge 不达标时按 route 回跳，而不是无脑重生成整个场景。</p>
+</section>
+
+<section id="s8">
+  <h2><span class="num">08</span>需要新增的最小接口（仅设计，本轮不改 Src）</h2>
+  <p>C 阶段两个动词就够。不要先做完整 REST / Python 绑定。</p>
+  <div class="grid-2">
+    <div class="card">
+      <h3>1. 播放端抓帧</h3>
+      <p>在 Displayer 对当前屏幕输出 RT 调用已有 ScreenGrab，经 30001 新包类型或 30004 回传 PNG（限分辨率、JPEG 质量、按 screenId）。控制端聚合为「每机一张 + 拼图」。</p>
+      <p class="muted">复用：<a href="../../Src/Libs/GSMedia/RenderCommon/ScreenGrab.cpp">ScreenGrab.cpp</a>。不要用 VNC 当像素源。</p>
+    </div>
+    <div class="card">
+      <h3>2. 控制端无头导入 / 切片</h3>
+      <p>CLI 或 TCP：校验 sidecar → <code>CModelModel::Add</code> → <code>SplitAlgorithm_ExpandSliceTree</code> → 同步 30001 → Play/Seek → 触发抓帧。失败返回 Assimp 错误，而不是弹对话框。</p>
+      <p class="muted">插件钩子 <code>GSCreateSliceTreeFromModel</code> 只在标准展开不够时再用。</p>
+    </div>
+  </div>
+  <div class="callout ok">
+    <strong>A/B 阶段零改 / 少改代码即可开工。</strong>本调研站不实现上述接口；实现应单独立项，避免和播控状态机缠在一起。
+  </div>
+</section>
+
+<section id="s9">
+  <h2><span class="num">09</span>分期 PoC（周粒度）</h2>
+  <div class="weeks">
+    <span></span><span>W1</span><span>W2</span><span>W3</span><span>W4</span><span>W5</span><span>W6</span><span>W7</span><span>W8</span>
+  </div>
+  <div class="gantt">
+    <div class="gantt-row"><span>A 建模验证</span><div class="gantt-track"><span style="left:1%;width:23%;background:#b07cff">MCP+导出</span></div></div>
+    <div class="gantt-row"><span>B 文件桥</span><div class="gantt-track"><span style="left:20%;width:28%;background:#5b8cff">drop+切片</span></div></div>
+    <div class="gantt-row"><span>L2 控制端评测</span><div class="gantt-track"><span style="left:36%;width:18%;background:#e8a54b">相机截图</span></div></div>
+    <div class="gantt-row"><span>C 抓帧命令</span><div class="gantt-track"><span style="left:48%;width:26%;background:#3ec8d4">ScreenGrab</span></div></div>
+    <div class="gantt-row"><span>L3 多机聚合</span><div class="gantt-track"><span style="left:62%;width:22%;background:#3dcc7a">Judge</span></div></div>
+    <div class="gantt-row"><span>L4 现场相机</span><div class="gantt-track"><span style="left:78%;width:20%;background:#9aa3b5">可选</span></div></div>
+  </div>
+  <p class="figcap">图 5 · 不要并行开工 C 与「全量 MCP」。W1 失败（导不出干净网格）则停，不要写导入工具。</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>门禁</th><th>通过标准</th></tr></thead>
+    <tbody>
+      <tr><td>A 结束</td><td>参数化箱体墙 glTF 被 ImportDialog 接受；控制端 3D 视口棋盘格不翻面。</td></tr>
+      <tr><td>B 结束</td><td>sidecar 驱动导入 + 一次 ExpandSliceTree；切片输入/输出多边形可对上箱体网格。</td></tr>
+      <tr><td>C 结束</td><td>N 台 Displayer 各回一张 RT 图；接缝像素差可算；VLM JSON 能指出哪台机。</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="s10">
+  <h2><span class="num">10</span>风险与能力边界</h2>
+  <div class="grid-2">
+    <div class="callout danger">
+      <h3 style="margin-top:0">安全</h3>
+      <p><code>execute_blender_code</code> 在 Blender 内 exec，官方建议虚拟机。PoC 使用隔离工程目录，禁止连生产素材盘。不要把任意 bpy 暴露到现场控台。</p>
+    </div>
+    <div class="callout warn">
+      <h3 style="margin-top:0">空间盲区</h3>
+      <p>VLM 能发现「歪、破、缝」，发现不了「640mm 写成了 500mm」。尺寸只来自现场测绘。cabinetCountMatch 必须是硬失败。</p>
+    </div>
+    <div class="callout warn">
+      <h3 style="margin-top:0">同步</h3>
+      <p>30001 与 30002 无顺序保证。自动 seek+抓帧必须等播控 Finish，否则截到旧帧。文档已记录若干编辑/播放状态不一致问题。</p>
+    </div>
+    <div class="callout">
+      <h3 style="margin-top:0">立体不可单图证明</h3>
+      <p>播放端截图证明的是「每块屏内容与接缝」。立体是真实空间观感，需要 L4 或人工走位。对外承诺需写清楚评测层。</p>
+    </div>
+  </div>
+  <h3>大模型控 Blender 的真实边界</h3>
+  <ul>
+    <li>复杂硬表面一次生成失败率高 → 默认参数化 Array，而不是「建一面酷炫的 LED 墙」。</li>
+    <li>神经文生 3D（Hunyuan / Rodin）拓扑脏、无箱体语义 → 只做内容/装饰。</li>
+    <li>视觉闭环修外观，不修 BOM → 参数表与图纸是 Source of Truth。</li>
+    <li>本仓库已有 PanoRoom3D，说明「AI 出 OBJ 再进工程」可行，但不能复用那条全景房间网络来建 LED 箱体。</li>
+  </ul>
+</section>
+
+<section id="s11">
+  <h2><span class="num">11</span>附录</h2>
+  <h3>端口</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>端口</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td>30001</td><td>工程数据同步（模型、切片、时间线）</td></tr>
+      <tr><td>30002</td><td>Play / Pause / Seek / Stop + Finish</td></tr>
+      <tr><td>30003</td><td>大素材文件</td></tr>
+      <tr><td>30004</td><td>性能监控（今日无帧缓冲）</td></tr>
+      <tr><td>5900</td><td>VNC（人工看屏）</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>关键类</h3>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>类 / 模块</th><th>职责</th></tr></thead>
+    <tbody>
+      <tr><td>CModel / CModelModel</td><td>Assimp 加载与模型注册</td></tr>
+      <tr><td>CSliceModel / SplitAlgorithm</td><td>切片树与展开</td></tr>
+      <tr><td>CCustomRender</td><td>舞台 → 物理屏 warp</td></tr>
+      <tr><td>CTimeLineModel / CTimeLinePlayer</td><td>图层与解码调度</td></tr>
+      <tr><td>NetController / NetDisplayer</td><td>多机 TCP</td></tr>
+      <tr><td>CCameraViewFrame</td><td>控制端相机截图</td></tr>
+      <tr><td>ScreenGrab</td><td>D3D RT → PNG（待接到命令）</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>外链</h3>
+  <ul>
+    <li><a href="https://www.meyo123.com/skill/search?ref=www.ai345.info&amp;q=blender" target="_blank" rel="noopener">meyo123.com blender skills</a></li>
+    <li><a href="https://www.blender.org/lab/mcp-server/" target="_blank" rel="noopener">Official Blender Lab MCP</a></li>
+    <li><a href="https://github.com/ahujasid/blender-mcp" target="_blank" rel="noopener">Community blender-mcp</a></li>
+    <li><a href="https://github.com/SFKislev/flue" target="_blank" rel="noopener">Flue bpy bridge</a></li>
+    <li><a href="https://arxiv.org/html/2508.08228v1" target="_blank" rel="noopener">LL3M</a></li>
+    <li><a href="../时间线设计文档.md">时间线设计文档</a> · <a href="../播放管理中心文档.md">播放管理中心</a> · <a href="../媒体素材与屏幕区域关系.md">媒体与屏幕区域</a></li>
+  </ul>
+  <h3>本轮明确不做</h3>
+  <p>不接入真实 Blender MCP、不改 Displayer、不写导入 CLI、不把文生 3D 写成可替代现场测绘的方案。本目录仅调研可视化。</p>
+</section>
+
+<footer>
+  GrandMapping 3.0 · Doc/blender/index.html · 2026-09-09 · 自包含离线页，无外网依赖。
+</footer>
+</main>
+</div>
+<script>
+(function () {
+  var notes = {
+    all: ["全链路要点", "意图与现场尺寸进入 Agent；Blender 产出网格与元数据；GrandMapping 负责切片与多机；评测分层，避免把控制端预览当成真机效果。"],
+    a: ["1 建模", "参数化屏体 + 视口截图迭代。神经生成只做内容。导出 glTF 与 gm-meta.json。隔离目录执行 bpy。"],
+    b: ["2 导入", "今日只有 ImportDialog。B 阶段用 drop 目录模拟 CModelModel::Add。类型必须是 EMTNT_Custom。"],
+    c: ["3 切片播放", "ExpandSliceTree 后 CCustomRender warp。30002 同步各 Displayer。立体来自多机各播一块，不是立体相机。"],
+    d: ["4 评测", "L1/L2 可立即做。L3 需要 ScreenGrab 命令。L4 才接近人眼立体。Judge 输出 JSON 与 route。"]
+  };
+  var tabs = document.querySelectorAll("#stageTabs button");
+  var rects = document.querySelectorAll("#archSvg .st");
+  var box = document.getElementById("stageNote");
+  tabs.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      tabs.forEach(function (b) { b.classList.remove("on"); });
+      btn.classList.add("on");
+      var st = btn.getAttribute("data-stage");
+      rects.forEach(function (r) {
+        var on = st === "all" || r.classList.contains(st);
+        r.setAttribute("opacity", on ? "1" : "0.25");
+      });
+      var n = notes[st];
+      box.innerHTML = "<h3>" + n[0] + "</h3><p class='muted' style='margin:0'>" + n[1] + "</p>";
+    });
+  });
+
+  var links = document.querySelectorAll("nav.toc a");
+  var secs = [];
+  links.forEach(function (a) {
+    var el = document.querySelector(a.getAttribute("href"));
+    if (el) secs.push({ a: a, el: el });
+  });
+  function sync() {
+    var y = window.scrollY + 80;
+    var cur = secs[0];
+    secs.forEach(function (s) { if (s.el.offsetTop <= y) cur = s; });
+    links.forEach(function (a) { a.classList.remove("active"); });
+    if (cur) cur.a.classList.add("active");
+  }
+  window.addEventListener("scroll", sync, { passive: true });
+  if (location.hash) {
+    var jump = document.querySelector(location.hash);
+    if (jump) jump.scrollIntoView();
+  }
+  sync();
+})();
+</script>
+</body>
+</html>

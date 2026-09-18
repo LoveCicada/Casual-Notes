@@ -1,0 +1,190 @@
+[
+  {
+    "dir": "覆盖",
+    "headline": "覆盖 = 第二次全屏 Draw 仍使用 BSCover（SrcAlpha / InvSrcAlpha）。 带 Alpha 的源纹理为 4096×2160 BC3。",
+    "drawRoles": [
+      "video",
+      "overlay_cover",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "BSCover",
+      "BSCover",
+      "BSCover",
+      "BSCover",
+      "BSCover"
+    ]
+  },
+  {
+    "dir": "不透明覆盖",
+    "headline": "覆盖 = 第二次全屏 Draw 仍使用 BSCover（SrcAlpha / InvSrcAlpha）。 不透明源纹理为 1920×1080 R8G8B8A8_UNORM。",
+    "drawRoles": [
+      "video",
+      "overlay_cover",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "BSCover",
+      "BSCover",
+      "BSCover",
+      "BSCover",
+      "BSCover"
+    ]
+  },
+  {
+    "dir": "叠加",
+    "headline": "叠加 = 第二次全屏 Draw 绑定 BSAdd，而不是多一次 Draw。 带 Alpha 的源纹理为 4096×2160 BC3。",
+    "drawRoles": [
+      "video",
+      "overlay_add",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "BSCover",
+      "BSAdd",
+      "BSAdd",
+      "BSCover",
+      "BSCover"
+    ]
+  },
+  {
+    "dir": "不透明叠加",
+    "headline": "叠加 = 第二次全屏 Draw 绑定 BSAdd，而不是多一次 Draw。 不透明源纹理为 1920×1080 R8G8B8A8_UNORM。",
+    "drawRoles": [
+      "video",
+      "overlay_add",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "BSCover",
+      "BSAdd",
+      "BSAdd",
+      "BSCover",
+      "BSCover"
+    ]
+  },
+  {
+    "dir": "淡入淡出",
+    "headline": "淡入淡出 = Draw2 仍绑定 BSCover，用 red.png 等全屏纹理做 Over；透明度来自每帧 Map 的 m_CBPSDrawing（32 字节，PS slot 3）和 m_CBXEffect，不是新的 Draw，也不是 BSAdd。本捕获只是淡入/淡出曲线上的一个时刻。",
+    "drawRoles": [
+      "video",
+      "overlay_fade",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "BSCover",
+      "BSCover",
+      "BSCover",
+      "BSCover",
+      "BSCover"
+    ]
+  },
+  {
+    "dir": "抓帧分析/1",
+    "headline": "本帧是 SliceView / SampleOut 路径，不是旧的 NV12+Draw2 覆盖/叠加：无 hw_tex、无 BSCover/BSAdd 名；6 次全屏 DrawIndexed + CopyResource。SampleOut 工作：Draw1 SampleOut 4K 采样 overlay 4096×2160；Draw2 SampleOut 1080 采样 1920×1080；CoverLike（SRC_ALPHA/INV_SRC_ALPHA）采样 overlay 后 Copy 到共享纹理（本帧 3 次 CopyResource）；SliceView 用 BSPremulAlpha（ONE/INV_SRC_ALPHA）合成共享层。",
+    "drawRoles": [
+      "sample_overlay",
+      "sample_down",
+      "composite_premul_4k",
+      "composite_premul_1080",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "CoverLike",
+      "CoverLike",
+      "BSPremulAlpha",
+      "BSPremulAlpha",
+      "BSPremulAlpha",
+      "CoverLike",
+      "CoverLike"
+    ]
+  },
+  {
+    "dir": "抓帧分析/2",
+    "headline": "本帧是 SliceView / SampleOut 路径，不是旧的 NV12+Draw2 覆盖/叠加：无 hw_tex、无 BSCover/BSAdd 名；6 次全屏 DrawIndexed + CopyResource。SampleOut 工作：Draw1 SampleOut 1080 采样 1920×1080；Draw2 SampleOut 4K 采样 overlay 4096×2160；CoverLike（SRC_ALPHA/INV_SRC_ALPHA）采样 overlay 后 Copy 到共享纹理（本帧 3 次 CopyResource）；SliceView 用 BSPremulAlpha（ONE/INV_SRC_ALPHA）合成共享层。",
+    "drawRoles": [
+      "sample_down",
+      "sample_overlay",
+      "composite_premul_1080",
+      "composite_premul_4k",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "CoverLike",
+      "CoverLike",
+      "BSPremulAlpha",
+      "BSPremulAlpha",
+      "BSPremulAlpha",
+      "CoverLike",
+      "CoverLike"
+    ]
+  },
+  {
+    "dir": "GM/HAP-Alpha1",
+    "headline": "本帧是 SliceView / SampleOut 路径，不是旧的 NV12+Draw2 覆盖/叠加：无 hw_tex、无 BSCover/BSAdd 名；4 次全屏 DrawIndexed + CopyResource。SampleOut 工作：Draw1 SampleOut 4K 采样 overlay 4096×2160；CoverLike（SRC_ALPHA/INV_SRC_ALPHA）采样 overlay 后 Copy 到共享纹理（本帧 2 次 CopyResource）；SliceView 用 BSPremulAlpha（ONE/INV_SRC_ALPHA）合成共享层。源是 HAP-Alpha 路径上的 overlay（可能为 BC3 压缩面或解码后的 R8G8B8A8，以 SampleOut 绑到的 SRV 为准：OverlaySource.BC3 DXGI_FORMAT_BC3_TYPELESS）。",
+    "drawRoles": [
+      "sample_overlay",
+      "composite_premul_4k",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "CoverLike",
+      "BSPremulAlpha",
+      "BSPremulAlpha",
+      "CoverLike",
+      "CoverLike"
+    ]
+  },
+  {
+    "dir": "GM/HAP-Alpha2",
+    "headline": "本帧是 SliceView / SampleOut 路径，不是旧的 NV12+Draw2 覆盖/叠加：无 hw_tex、无 BSCover/BSAdd 名；4 次全屏 DrawIndexed + CopyResource。SampleOut 工作：Draw1 SampleOut 4K 采样 overlay 4096×2160；CoverLike（SRC_ALPHA/INV_SRC_ALPHA）采样 overlay 后 Copy 到共享纹理（本帧 2 次 CopyResource）；SliceView 用 BSPremulAlpha（ONE/INV_SRC_ALPHA）合成共享层。源是 HAP-Alpha 路径上的 overlay（可能为 BC3 压缩面或解码后的 R8G8B8A8，以 SampleOut 绑到的 SRV 为准：OverlaySource.BC3 DXGI_FORMAT_BC3_TYPELESS）。",
+    "drawRoles": [
+      "sample_overlay",
+      "composite_premul_4k",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "CoverLike",
+      "BSPremulAlpha",
+      "BSPremulAlpha",
+      "CoverLike",
+      "CoverLike"
+    ]
+  },
+  {
+    "dir": "GM/HAP-Alpha3",
+    "headline": "本帧是 SliceView / SampleOut 路径，不是旧的 NV12+Draw2 覆盖/叠加：无 hw_tex、无 BSCover/BSAdd 名；4 次全屏 DrawIndexed + CopyResource。SampleOut 工作：Draw1 SampleOut 4K 采样 overlay 4096×2160；CoverLike（SRC_ALPHA/INV_SRC_ALPHA）采样 overlay 后 Copy 到共享纹理（本帧 2 次 CopyResource）；SliceView 用 BSPremulAlpha（ONE/INV_SRC_ALPHA）合成共享层。源是 HAP-Alpha 路径上的 overlay（可能为 BC3 压缩面或解码后的 R8G8B8A8，以 SampleOut 绑到的 SRV 为准：OverlaySource.BC3 DXGI_FORMAT_BC3_TYPELESS）。",
+    "drawRoles": [
+      "sample_overlay",
+      "composite_premul_4k",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "CoverLike",
+      "BSPremulAlpha",
+      "BSPremulAlpha",
+      "CoverLike",
+      "CoverLike"
+    ]
+  }
+]

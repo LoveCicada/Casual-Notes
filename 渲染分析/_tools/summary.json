@@ -1,0 +1,74 @@
+[
+  {
+    "dir": "覆盖",
+    "headline": "覆盖 = 第二次全屏 Draw 仍使用 BSCover（SrcAlpha / InvSrcAlpha）。 带 Alpha 的源纹理为 4096×2160 BC3。",
+    "drawRoles": [
+      "video",
+      "overlay_cover",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "BSCover",
+      "BSCover",
+      "BSCover",
+      "BSCover",
+      "BSCover"
+    ]
+  },
+  {
+    "dir": "不透明覆盖",
+    "headline": "覆盖 = 第二次全屏 Draw 仍使用 BSCover（SrcAlpha / InvSrcAlpha）。 不透明源纹理为 1920×1080 R8G8B8A8_UNORM。",
+    "drawRoles": [
+      "video",
+      "overlay_cover",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "BSCover",
+      "BSCover",
+      "BSCover",
+      "BSCover",
+      "BSCover"
+    ]
+  },
+  {
+    "dir": "叠加",
+    "headline": "叠加 = 第二次全屏 Draw 绑定 BSAdd，而不是多一次 Draw。 带 Alpha 的源纹理为 4096×2160 BC3。",
+    "drawRoles": [
+      "video",
+      "overlay_add",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "BSCover",
+      "BSAdd",
+      "BSAdd",
+      "BSCover",
+      "BSCover"
+    ]
+  },
+  {
+    "dir": "不透明叠加",
+    "headline": "叠加 = 第二次全屏 Draw 绑定 BSAdd，而不是多一次 Draw。 不透明源纹理为 1920×1080 R8G8B8A8_UNORM。",
+    "drawRoles": [
+      "video",
+      "overlay_add",
+      "blit_offscreen",
+      "blit_backbuffer",
+      "watermark"
+    ],
+    "blendOnDraws": [
+      "BSCover",
+      "BSAdd",
+      "BSAdd",
+      "BSCover",
+      "BSCover"
+    ]
+  }
+]

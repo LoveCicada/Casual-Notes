@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>毫秒 / 时码换算</title>
+  <style>
+    :root {
+      --bg: #1e1e1e;
+      --card: #2b2b2b;
+      --panel: #232323;
+      --input: #1a1a1a;
+      --line: #3a3a3a;
+      --text: #ececec;
+      --muted: #9a9a9a;
+      --accent: rgba(255, 255, 255, 0.12);
+      --accent-strong: rgba(255, 255, 255, 0.18);
+      --danger: #ff8a80;
+      --focus: #7eb6ff;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .card {
+      width: min(860px, 100%);
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 32px 28px 28px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .fps-block {
+      margin-bottom: 28px;
+    }
+
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .fps-picker {
+      position: relative;
+      width: 220px;
+    }
+
+    .fps-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--input);
+      color: var(--text);
+      font: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .fps-trigger:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .caret {
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid #c8c8c8;
+    }
+
+    .fps-menu {
+      display: none;
+      position: absolute;
+      z-index: 10;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      margin: 0;
+      padding: 6px;
+      list-style: none;
+      background: #2f2f2f;
+      border: 1px solid #3d3d3d;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+
+    .fps-picker.open .fps-menu {
+      display: block;
+    }
+
+    .fps-menu li {
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: #e6e6e6;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .fps-menu li:hover,
+    .fps-menu li.active {
+      background: var(--accent-strong);
+    }
+
+    .df-note {
+      min-height: 22px;
+      margin: 8px 0 0;
+      color: #c5b48a;
+      font-size: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 16px 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .swap {
+      align-self: center;
+      color: var(--muted);
+      font-size: 22px;
+      line-height: 1;
+      user-select: none;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--input);
+      color: var(--text);
+      font: inherit;
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="text"]:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+
+    .tc-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      gap: 6px;
+      align-items: end;
+    }
+
+    .tc-field span {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .colon {
+      padding-bottom: 12px;
+      color: var(--muted);
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .error {
+      min-height: 22px;
+      margin: 10px 0 0;
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    .hint {
+      margin-top: 18px;
+      color: #7d7d7d;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 700px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .swap {
+        justify-self: center;
+        transform: rotate(90deg);
+      }
+
+      .fps-picker {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>毫秒 / 时码换算</h1>
+    <p class="lead">输入一侧即可换算到另一侧。切换帧率时，按最后编辑的一侧重新计算。</p>
+
+    <div class="fps-block">
+      <span class="label">帧率</span>
+      <div class="fps-picker" id="fpsPicker">
+        <button type="button" class="fps-trigger" id="fpsTrigger" aria-haspopup="listbox" aria-expanded="false">
+          <span id="fpsLabel">30 FPS</span>
+          <span class="caret" aria-hidden="true"></span>
+        </button>
+        <ul class="fps-menu" id="fpsMenu" role="listbox"></ul>
+      </div>
+      <p class="df-note" id="dfNote"></p>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <h2>毫秒</h2>
+        <input id="msInput" type="text" inputmode="decimal" autocomplete="off" value="0" />
+        <p class="error" id="msError"></p>
+      </section>
+
+      <div class="swap" aria-hidden="true">⇄</div>
+
+      <section class="panel">
+        <h2>时 : 分 : 秒 : 帧</h2>
+        <div class="tc-row">
+          <label class="tc-field">
+            <span>时</span>
+            <input id="hhInput" type="text" inputmode="numeric" autocomplete="off" value="00" />
+          </label>
+          <div class="colon">:</div>
+          <label class="tc-field">
+            <span>分</span>
+            <input id="mmInput" type="text" inputmode="numeric" autocomplete="off" value="00" />
+          </label>
+          <div class="colon">:</div>
+          <label class="tc-field">
+            <span>秒</span>
+            <input id="ssInput" type="text" inputmode="numeric" autocomplete="off" value="00" />
+          </label>
+          <div class="colon">:</div>
+          <label class="tc-field">
+            <span>帧</span>
+            <input id="ffInput" type="text" inputmode="numeric" autocomplete="off" value="00" />
+          </label>
+        </div>
+        <p class="error" id="tcError"></p>
+      </section>
+    </div>
+
+    <p class="hint">29.97 FPS DF 使用 SMPTE 丢帧时码：每分钟跳过 00、01 帧号，整十分钟不跳。真实帧时长为 1001/30 毫秒。</p>
+  </main>
+
+  <script>
+    const RATES = [
+      { id: "24", label: "24 FPS", kind: "int", fps: 24 },
+      { id: "25", label: "25 FPS", kind: "int", fps: 25 },
+      { id: "2997df", label: "29.97 FPS DF", kind: "df", fps: 30 },
+      { id: "30", label: "30 FPS", kind: "int", fps: 30 },
+      { id: "60", label: "60 FPS", kind: "int", fps: 60 }
+    ];
+
+    const DF_FPS = 30;
+    const DF_DROP = 2;
+    const DF_FRAMES_PER_10MIN = 17982;
+    const DF_FRAMES_PER_MIN = 1798;
+
+    const fpsPicker = document.getElementById("fpsPicker");
+    const fpsTrigger = document.getElementById("fpsTrigger");
+    const fpsLabel = document.getElementById("fpsLabel");
+    const fpsMenu = document.getElementById("fpsMenu");
+    const dfNote = document.getElementById("dfNote");
+    const msInput = document.getElementById("msInput");
+    const hhInput = document.getElementById("hhInput");
+    const mmInput = document.getElementById("mmInput");
+    const ssInput = document.getElementById("ssInput");
+    const ffInput = document.getElementById("ffInput");
+    const msError = document.getElementById("msError");
+    const tcError = document.getElementById("tcError");
+
+    let currentRate = RATES[3];
+    let lastSource = "ms";
+    let syncing = false;
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatMs(ms) {
+      if (Object.is(ms, -0) || ms === 0) return "0";
+      const rounded = Math.round(ms * 1e6) / 1e6;
+      return String(rounded);
+    }
+
+    function parseNonNegNumber(raw) {
+      const text = String(raw).trim();
+      if (text === "") return { ok: true, value: 0, empty: true };
+      if (!/^\d+(\.\d+)?$/.test(text)) return { ok: false };
+      return { ok: true, value: Number(text), empty: false };
+    }
+
+    function parseIntField(raw) {
+      const text = String(raw).trim();
+      if (text === "") return { ok: true, value: 0 };
+      if (!/^\d+$/.test(text)) return { ok: false };
+      return { ok: true, value: Number(text) };
+    }
+
+    function isIllegalDF(mm, ss, ff) {
+      return mm % 10 !== 0 && ss === 0 && ff < DF_DROP;
+    }
+
+    function framesToDropTimecode(frameNumber) {
+      const tenMin = Math.floor(frameNumber / DF_FRAMES_PER_10MIN);
+      const rem = frameNumber % DF_FRAMES_PER_10MIN;
+      const extra = rem >= DF_DROP ? DF_DROP * Math.floor((rem - DF_DROP) / DF_FRAMES_PER_MIN) : 0;
+      const numbered = frameNumber + 18 * tenMin + extra;
+      return {
+        hh: Math.floor(numbered / (DF_FPS * 3600)),
+        mm: Math.floor(numbered / (DF_FPS * 60)) % 60,
+        ss: Math.floor(numbered / DF_FPS) % 60,
+        ff: numbered % DF_FPS
+      };
+    }
+
+    function dropTimecodeToFrames(hh, mm, ss, ff) {
+      const totalMinutes = 60 * hh + mm;
+      const dropped = DF_DROP * (totalMinutes - Math.floor(totalMinutes / 10));
+      return (hh * 3600 + mm * 60 + ss) * DF_FPS + ff - dropped;
+    }
+
+    function framesToTimecode(totalFrames, fps) {
+      return {
+        hh: Math.floor(totalFrames / (fps * 3600)),
+        mm: Math.floor(totalFrames / (fps * 60)) % 60,
+        ss: Math.floor(totalFrames / fps) % 60,
+        ff: totalFrames % fps
+      };
+    }
+
+    function msToTimecode(ms, rate) {
+      if (rate.kind === "df") {
+        const frameNumber = Math.floor(ms * 30 / 1001);
+        return framesToDropTimecode(frameNumber);
+      }
+      const totalFrames = Math.floor(ms * rate.fps / 1000);
+      return framesToTimecode(totalFrames, rate.fps);
+    }
+
+    function timecodeToMs(tc, rate) {
+      if (rate.kind === "df") {
+        const frames = dropTimecodeToFrames(tc.hh, tc.mm, tc.ss, tc.ff);
+        return frames * 1001 / 30;
+      }
+      return (tc.hh * 3600 + tc.mm * 60 + tc.ss) * 1000 + tc.ff * (1000 / rate.fps);
+    }
+
+    function writeTimecode(tc) {
+      syncing = true;
+      hhInput.value = pad2(tc.hh);
+      mmInput.value = pad2(tc.mm);
+      ssInput.value = pad2(tc.ss);
+      ffInput.value = pad2(tc.ff);
+      syncing = false;
+    }
+
+    function writeMs(ms) {
+      syncing = true;
+      msInput.value = formatMs(ms);
+      syncing = false;
+    }
+
+    function clearErrors() {
+      msError.textContent = "";
+      tcError.textContent = "";
+    }
+
+    function convertFromMs() {
+      const parsed = parseNonNegNumber(msInput.value);
+      if (!parsed.ok) {
+        msError.textContent = "请输入非负数字毫秒。";
+        return;
+      }
+      msError.textContent = "";
+      tcError.textContent = "";
+      writeTimecode(msToTimecode(parsed.value, currentRate));
+    }
+
+    function convertFromTimecode() {
+      const hh = parseIntField(hhInput.value);
+      const mm = parseIntField(mmInput.value);
+      const ss = parseIntField(ssInput.value);
+      const ff = parseIntField(ffInput.value);
+
+      if (!hh.ok || !mm.ok || !ss.ok || !ff.ok) {
+        tcError.textContent = "时、分、秒、帧请输入非负整数。";
+        return;
+      }
+
+      const tc = { hh: hh.value, mm: mm.value, ss: ss.value, ff: ff.value };
+      const maxFrame = currentRate.fps - 1;
+
+      if (tc.mm > 59 || tc.ss > 59) {
+        tcError.textContent = "分、秒的范围是 0–59。";
+        return;
+      }
+      if (tc.ff > maxFrame) {
+        tcError.textContent = "当前帧率下，帧的范围是 0–" + maxFrame + "。";
+        return;
+      }
+      if (currentRate.kind === "df" && isIllegalDF(tc.mm, tc.ss, tc.ff)) {
+        const next = pad2(tc.hh) + ":" + pad2(tc.mm) + ":00:02";
+        tcError.textContent = "该时刻为丢帧时码（每分钟跳过 00、01 帧，整十分钟除外）。下一有效时码为 " + next + "。";
+        return;
+      }
+
+      tcError.textContent = "";
+      msError.textContent = "";
+      writeMs(timecodeToMs(tc, currentRate));
+    }
+
+    function convertFromLastSource() {
+      if (lastSource === "ms") convertFromMs();
+      else convertFromTimecode();
+    }
+
+    function renderMenu() {
+      fpsMenu.innerHTML = "";
+      RATES.forEach((rate) => {
+        const li = document.createElement("li");
+        li.dataset.id = rate.id;
+        li.textContent = rate.label;
+        li.setAttribute("role", "option");
+        if (rate.id === currentRate.id) li.classList.add("active");
+        li.addEventListener("click", () => selectRate(rate.id));
+        fpsMenu.appendChild(li);
+      });
+    }
+
+    function updateDfNote() {
+      dfNote.textContent = currentRate.kind === "df" ? "当前为丢帧时码（Drop Frame）" : "";
+    }
+
+    function selectRate(id) {
+      const next = RATES.find((rate) => rate.id === id);
+      if (!next) return;
+      currentRate = next;
+      fpsLabel.textContent = next.label;
+      fpsPicker.classList.remove("open");
+      fpsTrigger.setAttribute("aria-expanded", "false");
+      renderMenu();
+      updateDfNote();
+      convertFromLastSource();
+    }
+
+    function toggleMenu() {
+      const open = fpsPicker.classList.toggle("open");
+      fpsTrigger.setAttribute("aria-expanded", String(open));
+    }
+
+    fpsTrigger.addEventListener("click", (event) => {
+      event.stopPropagation();
+      toggleMenu();
+    });
+
+    document.addEventListener("click", () => {
+      fpsPicker.classList.remove("open");
+      fpsTrigger.setAttribute("aria-expanded", "false");
+    });
+
+    msInput.addEventListener("input", () => {
+      if (syncing) return;
+      lastSource = "ms";
+      convertFromMs();
+    });
+
+    [hhInput, mmInput, ssInput, ffInput].forEach((input) => {
+      input.addEventListener("input", () => {
+        if (syncing) return;
+        lastSource = "tc";
+        convertFromTimecode();
+      });
+    });
+
+    renderMenu();
+    updateDfNote();
+    convertFromMs();
+  </script>
+</body>
+</html>

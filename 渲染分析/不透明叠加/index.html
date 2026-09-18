@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>不透明叠加 · 渲染过程</title>
+<style>
+:root {
+  --bg: #12141a;
+  --panel: #1b1e27;
+  --line: #2c3140;
+  --text: #e8eaef;
+  --muted: #9aa3b5;
+  --accent: #6ea8fe;
+  --cover: #c084fc;
+  --add: #fb923c;
+  --video: #38bdf8;
+  --ok: #4ade80;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 "Segoe UI", "Microsoft YaHei", sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+header {
+  padding: 18px 24px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+header h1 { margin: 0 0 6px; font-size: 22px; font-weight: 650; }
+.headline { color: var(--muted); max-width: 980px; }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.nav a {
+  padding: 4px 10px; border: 1px solid var(--line); border-radius: 4px;
+  color: var(--text); background: #151821;
+}
+.nav a.here { border-color: var(--accent); color: var(--accent); }
+.layout { display: grid; grid-template-columns: 280px 1fr 320px; gap: 16px; padding: 16px 24px 32px; }
+@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+h2 { margin: 0 0 10px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 650; }
+.steps { list-style: none; margin: 0; padding: 0; }
+.steps li {
+  padding: 8px 10px; margin: 0 0 6px; border: 1px solid transparent; border-radius: 6px;
+  cursor: pointer; color: var(--muted);
+}
+.steps li:hover { background: #222632; }
+.steps li.active { border-color: var(--accent); color: var(--text); background: #1a2438; }
+.steps .k { font-size: 11px; color: var(--accent); margin-right: 6px; }
+.controls { display: flex; gap: 8px; margin: 12px 0 4px; }
+button {
+  background: #151821; color: var(--text); border: 1px solid var(--line);
+  border-radius: 4px; padding: 6px 12px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+.stage-img {
+  width: 100%; aspect-ratio: 16/9; object-fit: contain; background: #0b0d12;
+  border: 1px solid var(--line); border-radius: 6px;
+}
+.stage-canvas { width: 100%; height: auto; display: block; background: #0b0d12; border: 1px solid var(--line); border-radius: 6px; }
+.caption { color: var(--muted); font-size: 12px; margin-top: 8px; }
+svg.graph { width: 100%; height: 220px; }
+.formula {
+  font-family: Consolas, "Cascadia Mono", monospace; font-size: 12px;
+  background: #10131a; border: 1px solid var(--line); border-radius: 6px;
+  padding: 10px; white-space: pre-wrap;
+}
+.kv { display: grid; grid-template-columns: 92px 1fr; gap: 4px 8px; font-size: 13px; }
+.kv span { color: var(--muted); }
+.seq { width: 100%; overflow-x: auto; }
+.seq svg { min-width: 720px; }
+footer { padding: 8px 24px 24px; color: var(--muted); font-size: 12px; }
+.badge { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11px; margin-left: 6px; }
+.badge.cover { background: #3b2a55; color: var(--cover); }
+.badge.add { background: #4a2e16; color: var(--add); }
+</style>
+</head>
+<body>
+<header>
+  <h1>不透明叠加<span class="badge add">叠加 BSAdd</span></h1>
+  <div class="headline">叠加 = 第二次全屏 Draw 绑定 BSAdd，而不是多一次 Draw。 不透明源纹理为 1920×1080 R8G8B8A8_UNORM。</div>
+  <nav class="nav">
+    <a href="../覆盖/index.html" class="">覆盖</a>
+    <a href="../不透明覆盖/index.html" class="">不透明覆盖</a>
+    <a href="../叠加/index.html" class="">叠加</a>
+    <a href="../不透明叠加/index.html" class="here">不透明叠加</a>
+    <a href="./分析报告.md">分析报告.md</a>
+  </nav>
+</header>
+<div class="layout">
+  <aside class="panel">
+    <h2>时序步进</h2>
+    <ul class="steps" id="steps"></ul>
+    <div class="controls">
+      <button id="prev">上一步</button>
+      <button id="play">播放</button>
+      <button id="next">下一步</button>
+    </div>
+    <div class="caption">快捷键：← → 空格。自动播放约 1.2s / 步。</div>
+  </aside>
+  <main>
+    <div class="panel" style="margin-bottom:16px">
+      <h2>本阶段画面</h2>
+      <canvas id="demo" class="stage-canvas" width="960" height="540"></canvas>
+      <img id="thumb" class="stage-img" alt="present thumbnail" style="display:none;margin-top:8px">
+      <div class="caption" id="stageCap"></div>
+    </div>
+    <div class="panel">
+      <h2>运行图 · 纹理 / RT 数据流</h2>
+      <svg class="graph" id="graph" viewBox="0 0 640 220"></svg>
+    </div>
+  </main>
+  <aside>
+    <div class="panel" style="margin-bottom:16px">
+      <h2>透明度 / Blend</h2>
+      <div class="kv" id="blendkv"></div>
+      <div class="formula" id="formula"></div>
+    </div>
+    <div class="panel">
+      <h2>CPU 时序（本步）</h2>
+      <div class="seq"><svg id="seq" viewBox="0 0 720 140"></svg></div>
+    </div>
+  </aside>
+</div>
+<footer>
+  数据来自 RenderDoc 1.20 XML 导出（D3D11）。Present 缩略图为捕获内嵌图。分阶段画面由管线状态按 BSCover / BSAdd 公式重建；qrenderdoc 回放在本环境未能导出逐 Draw RT。
+</footer>
+<script>
+const DATA = {"case": "不透明叠加", "rdc": "不透明叠加.rdc", "mode": "add", "opaque": true, "driver": "D3D11", "thumbnail": {"width": 1920, "height": 1080}, "headline": "叠加 = 第二次全屏 Draw 绑定 BSAdd，而不是多一次 Draw。 不透明源纹理为 1920×1080 R8G8B8A8_UNORM。", "blendStates": [{"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "DEST_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 46, "name": "BSAdd", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * dst.a", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "INV_SRC_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 47, "name": "BSCover", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, {"blendEnable": true, "srcBlend": "ONE", "destBlend": "INV_SRC_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "INV_SRC_ALPHA", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 2212, "name": "", "colorFormula": "out.rgb = src.rgb * 1 + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"}], "textures": [{"id": 2612, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_B8G8R8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET", "name": "CustomOffScreenRenderer.Texture"}, {"id": 2325, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_B8G8R8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET", "name": "CustomOffScreenRendererVec.Texture"}, {"id": 2303, "width": 256, "height": 80, "format": "DXGI_FORMAT_B8G8R8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE", "name": "D2D Internal: Text Grayscale Lookup Table"}, {"id": 2170, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_D24_UNORM_S8_UINT", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_DEPTH_STENCIL", "name": "DepthStencil"}, {"id": 2328, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_D24_UNORM_S8_UINT", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_DEPTH_STENCIL", "name": "DepthStencil"}, {"id": 2167, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_B8G8R8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET", "name": "ScreenItemRenderer.Texture"}, {"id": 70796, "width": 1280, "height": 720, "format": "DXGI_FORMAT_NV12", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE", "name": "hw_tex.pTextureY"}, {"id": 70439, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_R8G8B8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE", "name": "red.png"}], "draws": [{"seq": 178, "api": "DrawIndexed", "timestamp": "7775199591947", "duration": "4", "instanced": false, "indexCount": 6, "instanceCount": 0, "blend": {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "INV_SRC_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 47, "name": "BSCover", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, "blendId": 47, "dest": [{"viewId": 2326, "resourceId": 2325, "viewName": "CustomOffScreenRendererVec.TextureRTV", "resourceName": "CustomOffScreenRendererVec.Texture", "texture": {"id": 2325, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_B8G8R8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET", "name": "CustomOffScreenRendererVec.Texture"}}], "sources": [{"viewId": 83908, "resourceId": 70796, "viewName": "", "resourceName": "hw_tex.pTextureY", "texture": {"id": 70796, "width": 1280, "height": 720, "format": "DXGI_FORMAT_NV12", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE", "name": "hw_tex.pTextureY"}}, {"viewId": 83909, "resourceId": 70796, "viewName": "", "resourceName": "hw_tex.pTextureY", "texture": {"id": 70796, "width": 1280, "height": 720, "format": "DXGI_FORMAT_NV12", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE", "name": "hw_tex.pTextureY"}}], "destName": "CustomOffScreenRendererVec.Texture", "sourceNames": ["hw_tex.pTextureY", "hw_tex.pTextureY"], "vs": 51, "ps": 58, "drawIndex": 1, "role": "video", "title": "Draw1 视频底图", "summary": "将 NV12 视频平面采样到离屏 RT（CustomOffScreenRendererVec.Texture），使用 BSCover"}, {"seq": 219, "api": "DrawIndexed", "timestamp": "7775199592781", "duration": "1", "instanced": false, "indexCount": 6, "instanceCount": 0, "blend": {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "DEST_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 46, "name": "BSAdd", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * dst.a", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, "blendId": 46, "dest": [{"viewId": 2326, "resourceId": 2325, "viewName": "CustomOffScreenRendererVec.TextureRTV", "resourceName": "CustomOffScreenRendererVec.Texture", "texture": {"id": 2325, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_B8G8R8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET", "name": "CustomOffScreenRendererVec.Texture"}}], "sources": [{"viewId": 83910, "resourceId": 70439, "viewName": "", "resourceName": "red.png", "texture": {"id": 70439, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_R8G8B8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE", "name": "red.png"}}], "destName": "CustomOffScreenRendererVec.Texture", "sourceNames": ["red.png"], "vs": 51, "ps": 58, "drawIndex": 2, "role": "overlay_add", "title": "Draw2 纹理叠加", "summary": "同一离屏 RT 上用 BSAdd（SRC_ALPHA, DEST_ALPHA）叠加源纹理"}, {"seq": 245, "api": "DrawIndexed", "timestamp": "7775199593472", "duration": "1", "instanced": false, "indexCount": 6, "instanceCount": 0, "blend": {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "DEST_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 46, "name": "BSAdd", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * dst.a", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, "blendId": 46, "dest": [{"viewId": 2168, "resourceId": 2167, "viewName": "ScreenItemRenderer.TextureRTV", "resourceName": "ScreenItemRenderer.Texture", "texture": {"id": 2167, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_B8G8R8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET", "name": "ScreenItemRenderer.Texture"}}], "sources": [{"viewId": 2327, "resourceId": 2325, "viewName": "CustomOffScreenRendererVec.TextureSRV", "resourceName": "CustomOffScreenRendererVec.Texture", "texture": {"id": 2325, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_B8G8R8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET", "name": "CustomOffScreenRendererVec.Texture"}}], "destName": "ScreenItemRenderer.Texture", "sourceNames": ["CustomOffScreenRendererVec.Texture"], "vs": 2185, "ps": 2187, "drawIndex": 3, "role": "blit_offscreen", "title": "Draw3 离屏合成", "summary": "把 ScreenItem/中间结果拷到 ScreenItemRenderer.Texture"}, {"seq": 264, "api": "DrawIndexed", "timestamp": "7775200529412", "duration": "4", "instanced": false, "indexCount": 6, "instanceCount": 0, "blend": {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "INV_SRC_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 47, "name": "BSCover", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, "blendId": 47, "dest": [{"viewId": 2210, "resourceId": 2207, "viewName": "DX11_BackBufferRTV", "resourceName": "Dx11_BackBuffer", "texture": null}], "sources": [{"viewId": 2169, "resourceId": 2167, "viewName": "ScreenItemRenderer.TextureSRV", "resourceName": "ScreenItemRenderer.Texture", "texture": {"id": 2167, "width": 1920, "height": 1080, "format": "DXGI_FORMAT_B8G8R8A8_UNORM", "usage": "D3D11_USAGE_DEFAULT", "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET", "name": "ScreenItemRenderer.Texture"}}], "destName": "Dx11_BackBuffer", "sourceNames": ["ScreenItemRenderer.Texture"], "vs": 50, "ps": 57, "drawIndex": 4, "role": "blit_backbuffer", "title": "Draw4 提交 SwapChain", "summary": "把离屏结果绘制到 Dx11_BackBuffer"}, {"seq": 277, "api": "DrawIndexedInstanced", "timestamp": "7775200535361", "duration": "3", "instanced": true, "indexCount": 6, "instanceCount": 23, "blend": {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "INV_SRC_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 47, "name": "BSCover", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, "blendId": 47, "dest": [{"viewId": 2290, "resourceId": 2207, "viewName": "", "resourceName": "Dx11_BackBuffer", "texture": null}], "sources": [{"viewId": 2299, "resourceId": 2298, "viewName": "", "resourceName": "D2D Internal: Text Cache Buffer", "texture": null}, {"viewId": 2304, "resourceId": 0, "viewName": "", "resourceName": "", "texture": null}], "destName": "Dx11_BackBuffer", "sourceNames": ["D2D Internal: Text Cache Buffer", "id:0"], "vs": 50, "ps": 57, "role": "watermark", "title": "D2D 未授权水印", "summary": "Direct2D 在 backbuffer 上绘制授权水印（与覆盖/叠加业务无关）"}], "clears": [{"seq": 128, "api": "ClearRenderTargetView", "timestamp": "7775199579085", "duration": "8", "rtv": 2613, "targetName": "CustomOffScreenRenderer.Texture", "color": [0.0, 0.0, 0.0, 0.0]}, {"seq": 129, "api": "ClearRenderTargetView", "timestamp": "7775199579183", "duration": "3", "rtv": 2326, "targetName": "CustomOffScreenRendererVec.Texture", "color": [0.0, 0.0, 0.0, 0.0]}, {"seq": 222, "api": "ClearRenderTargetView", "timestamp": "7775199593120", "duration": "5", "rtv": 2168, "targetName": "ScreenItemRenderer.Texture", "color": [0.0, 0.0, 0.0, 1.0]}, {"seq": 250, "api": "ClearRenderTargetView", "timestamp": "7775200528418", "duration": "5", "rtv": 2210, "targetName": "Dx11_BackBuffer", "color": [0.0, 0.0, 0.0, 0.0]}], "steps": [{"id": 1, "kind": "clear", "title": "Clear CustomOffScreenRenderer.Texture", "summary": "清成 RGBA[0.0, 0.0, 0.0, 0.0]", "targetName": "CustomOffScreenRenderer.Texture", "rtv": 2613, "color": [0.0, 0.0, 0.0, 0.0], "frameHint": "clear"}, {"id": 2, "kind": "clear", "title": "Clear CustomOffScreenRendererVec.Texture", "summary": "清成 RGBA[0.0, 0.0, 0.0, 0.0]", "targetName": "CustomOffScreenRendererVec.Texture", "rtv": 2326, "color": [0.0, 0.0, 0.0, 0.0], "frameHint": "clear"}, {"id": 3, "kind": "draw", "role": "video", "title": "Draw1 视频底图", "summary": "将 NV12 视频平面采样到离屏 RT（CustomOffScreenRendererVec.Texture），使用 BSCover", "api": "DrawIndexed", "instanced": false, "indexCount": 6, "instanceCount": 0, "destName": "CustomOffScreenRendererVec.Texture", "sourceNames": ["hw_tex.pTextureY", "hw_tex.pTextureY"], "blend": {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "INV_SRC_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 47, "name": "BSCover", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * 1", "frameHint": "video", "drawRef": 0}, {"id": 4, "kind": "draw", "role": "overlay_add", "title": "Draw2 纹理叠加", "summary": "同一离屏 RT 上用 BSAdd（SRC_ALPHA, DEST_ALPHA）叠加源纹理", "api": "DrawIndexed", "instanced": false, "indexCount": 6, "instanceCount": 0, "destName": "CustomOffScreenRendererVec.Texture", "sourceNames": ["red.png"], "blend": {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "DEST_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 46, "name": "BSAdd", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * dst.a", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * dst.a", "alphaFormula": "out.a = src.a * 1 + dst.a * 1", "frameHint": "overlay_add", "drawRef": 1}, {"id": 5, "kind": "clear", "title": "Clear ScreenItemRenderer.Texture", "summary": "清成 RGBA[0.0, 0.0, 0.0, 1.0]", "targetName": "ScreenItemRenderer.Texture", "rtv": 2168, "color": [0.0, 0.0, 0.0, 1.0], "frameHint": "clear"}, {"id": 6, "kind": "draw", "role": "blit_offscreen", "title": "Draw3 离屏合成", "summary": "把 ScreenItem/中间结果拷到 ScreenItemRenderer.Texture", "api": "DrawIndexed", "instanced": false, "indexCount": 6, "instanceCount": 0, "destName": "ScreenItemRenderer.Texture", "sourceNames": ["CustomOffScreenRendererVec.Texture"], "blend": {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "DEST_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 46, "name": "BSAdd", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * dst.a", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * dst.a", "alphaFormula": "out.a = src.a * 1 + dst.a * 1", "frameHint": "blit_offscreen", "drawRef": 2}, {"id": 7, "kind": "clear", "title": "Clear Dx11_BackBuffer", "summary": "清成 RGBA[0.0, 0.0, 0.0, 0.0]", "targetName": "Dx11_BackBuffer", "rtv": 2210, "color": [0.0, 0.0, 0.0, 0.0], "frameHint": "clear"}, {"id": 8, "kind": "draw", "role": "blit_backbuffer", "title": "Draw4 提交 SwapChain", "summary": "把离屏结果绘制到 Dx11_BackBuffer", "api": "DrawIndexed", "instanced": false, "indexCount": 6, "instanceCount": 0, "destName": "Dx11_BackBuffer", "sourceNames": ["ScreenItemRenderer.Texture"], "blend": {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "INV_SRC_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 47, "name": "BSCover", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * 1", "frameHint": "blit_backbuffer", "drawRef": 3}, {"id": 9, "kind": "draw", "role": "watermark", "title": "D2D 未授权水印", "summary": "Direct2D 在 backbuffer 上绘制授权水印（与覆盖/叠加业务无关）", "api": "DrawIndexedInstanced", "instanced": true, "indexCount": 6, "instanceCount": 23, "destName": "Dx11_BackBuffer", "sourceNames": ["D2D Internal: Text Cache Buffer", "id:0"], "blend": {"blendEnable": true, "srcBlend": "SRC_ALPHA", "destBlend": "INV_SRC_ALPHA", "blendOp": "ADD", "srcBlendAlpha": "ONE", "destBlendAlpha": "ONE", "blendOpAlpha": "ADD", "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL", "id": 47, "name": "BSCover", "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * 1"}, "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)", "alphaFormula": "out.a = src.a * 1 + dst.a * 1", "frameHint": "watermark", "drawRef": 4}, {"id": 10, "kind": "present", "role": "present", "title": "Present", "summary": "IDXGISwapChain::Present，提交本帧", "frameHint": "present"}], "names": {"37": "RSNoCull", "39": "SSPointClamp", "43": "SSLinearClamp", "47": "BSCover", "46": "BSAdd", "49": "DSSNone", "52": "BasicEffect.VertexTexLayout", "66": "BasicEffect.m_CBVSDrawing", "67": "BasicEffect.m_CBVSFrame", "68": "BasicEffect.m_CBVSOnResize", "69": "BasicEffect.m_CBPSDrawing", "70": "BasicEffect.m_CBPSCellPty", "71": "BasicEffect.m_CBPSFrame", "72": "BasicEffect.m_CBXEffect", "73": "BasicEffect.m_CBHSTessellation", "74": "BasicEffect.m_CBLightHelperBuffer", "50": "BasicEffect.Basic_VS", "57": "BasicEffect.Basic_PS", "51": "BasicEffect.3D_VS", "58": "BasicEffect.3D_PS", "2171": "ScreenItemRenderer.TextureDSV", "2169": "ScreenItemRenderer.TextureSRV", "2168": "ScreenItemRenderer.TextureRTV", "2167": "ScreenItemRenderer.Texture", "2209": "Swap Chain Backbuffer", "2207": "Dx11_BackBuffer", "2210": "DX11_BackBufferRTV", "2284": "D2D Internal: Matrix Constant Buffer", "2285": "D2D Internal: General Constant Buffer", "2286": "D2D Internal: Pixel Shader Constant Buffer", "2288": "D2D Internal: General Vertex Buffer", "2298": "D2D Internal: Text Cache Buffer", "2301": "D2D Internal: Atlas blend vertex buffer.", "2302": "D2D Internal: Atlas blend index buffer.", "2303": "D2D Internal: Text Grayscale Lookup Table", "2329": "CustomOffScreenRendererVec.TextureDSV", "2327": "CustomOffScreenRendererVec.TextureSRV", "2326": "CustomOffScreenRendererVec.TextureRTV", "2325": "CustomOffScreenRendererVec.Texture", "2614": "CustomOffScreenRenderer.TextureSRV", "2613": "CustomOffScreenRenderer.TextureRTV", "2612": "CustomOffScreenRenderer.Texture", "70439": "red.png", "70796": "hw_tex.pTextureY"}};
+const STEPS = DATA.steps || [];
+const MODE = DATA.mode;
+const OPAQUE = !!DATA.opaque;
+let idx = 0, timer = null;
+
+function $(id){ return document.getElementById(id); }
+
+function renderSteps(){
+  const ul = $("steps");
+  ul.innerHTML = STEPS.map((s,i) => {
+    const k = s.kind === "draw" ? (s.role || "draw") : s.kind;
+    return `<li data-i="${i}" class="${i===idx?"active":""}"><span class="k">${k}</span>${s.title}</li>`;
+  }).join("");
+  ul.querySelectorAll("li").forEach(li => li.onclick = () => { idx = +li.dataset.i; refresh(); });
+}
+
+function blendOf(step){
+  return (step && step.blend) || {};
+}
+
+function renderBlend(step){
+  const b = blendOf(step);
+  const kv = $("blendkv");
+  if (step.kind !== "draw") {
+    kv.innerHTML = `<span>阶段</span><div>${step.title}</div><span>说明</span><div>${step.summary||""}</div>`;
+    $("formula").textContent = step.kind === "clear"
+      ? "RT = clearColor  (alpha 写入 Clear 指定值)"
+      : "提交交换链，无新的混合计算";
+    return;
+  }
+  kv.innerHTML = [
+    ["BlendState", b.name || ("id "+(b.id||""))],
+    ["BlendEnable", String(!!b.blendEnable)],
+    ["SrcBlend", b.srcBlend || "-"],
+    ["DestBlend", b.destBlend || "-"],
+    ["SrcAlpha", b.srcBlendAlpha || "-"],
+    ["DestAlpha", b.destBlendAlpha || "-"],
+    ["目标 RT", step.destName || "-"],
+    ["源 SRV", (step.sourceNames||[]).join(", ") || "-"]
+  ].map(([k,v]) => `<span>${k}</span><div>${v}</div>`).join("");
+  $("formula").textContent = (b.colorFormula||"") + "\n" + (b.alphaFormula||"");
+}
+
+function node(svg, x, y, w, h, label, on){
+  const col = on ? "#6ea8fe" : "#2c3140";
+  const fill = on ? "#1a2438" : "#151821";
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill}" stroke="${col}"/>
+    <text x="${x+w/2}" y="${y+h/2+4}" text-anchor="middle" fill="#e8eaef" font-size="11">${label}</text>`;
+}
+function edge(x1,y1,x2,y2, on, label){
+  const col = on ? "#fb923c" : "#3d4456";
+  const mid = (x1+x2)/2;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${on?2.4:1}"/>
+    <text x="${mid}" y="${(y1+y2)/2-6}" text-anchor="middle" fill="${on?"#fb923c":"#9aa3b5"}" font-size="10">${label||""}</text>`;
+}
+
+function renderGraph(step){
+  const role = step.role || step.kind;
+  const on = (name) => {
+    if (role === "video" && name === "nv12") return true;
+    if ((role||"").indexOf("overlay")>=0 && name === "ov") return true;
+    if (role === "video" || (role||"").indexOf("overlay")>=0) return name === "rtA";
+    if (role === "blit_offscreen") return name === "rtA" || name === "rtB";
+    if (role === "blit_backbuffer" || role === "watermark" || role === "present") return name === "bb" || name === "rtB";
+    if (step.kind === "clear") return name === "rtA" || name === "rtB" || name === "bb";
+    return false;
+  };
+  const e = (a,b) => on(a) && on(b);
+  $("graph").innerHTML =
+    node(null, 20, 30, 110, 40, "NV12 视频", on("nv12")) +
+    node(null, 20, 140, 110, 40, OPAQUE ? "1080p RGBA" : "4K BC3 图", on("ov")) +
+    node(null, 200, 80, 150, 44, "Offscreen RT", on("rtA")) +
+    node(null, 400, 80, 110, 44, "CustomOff", on("rtB")) +
+    node(null, 540, 80, 90, 44, "Backbuffer", on("bb")) +
+    edge(130,50, 200,100, e("nv12","rtA") || role==="video", "Draw1") +
+    edge(130,160, 200,110, e("ov","rtA") || (role||"").indexOf("overlay")>=0, MODE==="add"?"Draw2 BSAdd":"Draw2 BSCover") +
+    edge(350,102, 400,102, role==="blit_offscreen", "Draw3") +
+    edge(510,102, 540,102, role==="blit_backbuffer"||role==="watermark"||role==="present", "Draw4");
+}
+
+function renderSeq(step){
+  const items = ["Clear","OMSetBlend","PSSetSRV","Draw","Present"];
+  let hi = 0;
+  if (step.kind === "clear") hi = 0;
+  else if (step.kind === "present") hi = 4;
+  else if ((step.role||"").indexOf("overlay")>=0) hi = 1;
+  else hi = 3;
+  let x = 30;
+  let html = `<text x="16" y="24" fill="#9aa3b5" font-size="11">D3D11 Immediate Context</text>`;
+  items.forEach((name,i) => {
+    const on = i === hi;
+    html += `<rect x="${x}" y="50" width="120" height="36" rx="4" fill="${on?"#1a2438":"#151821"}" stroke="${on?"#6ea8fe":"#2c3140"}"/>
+      <text x="${x+60}" y="73" text-anchor="middle" fill="#e8eaef" font-size="12">${name}</text>`;
+    if (i < items.length-1) html += `<line x1="${x+120}" y1="68" x2="${x+140}" y2="68" stroke="#3d4456"/>`;
+    x += 140;
+  });
+  $("seq").innerHTML = html;
+}
+
+function drawDemo(step){
+  const cv = $("demo");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+  // checker
+  for (let y=0;y<H;y+=16) for (let x=0;x<W;x+=16) {
+    ctx.fillStyle = ((x+y)/16)%2 ? "#1c1f27" : "#151821";
+    ctx.fillRect(x,y,16,16);
+  }
+  const role = step.role || step.kind;
+  const videoColor = (MODE==="cover" && !OPAQUE) ? "#1d4ed8" : (OPAQUE && MODE==="cover" ? "#111827" : "#312e81");
+  function video(){
+    ctx.fillStyle = videoColor;
+    ctx.fillRect(0,0,W,H);
+    if (!(MODE==="cover" && OPAQUE)) {
+      ctx.fillStyle = "rgba(255,255,255,0.12)";
+      ctx.beginPath(); ctx.ellipse(W*0.38, H*0.52, 90, 120, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "rgba(226,232,240,0.35)";
+      ctx.fillRect(W*0.62, H*0.42, 70, 16);
+    }
+  }
+  function overlay(op){
+    // magenta circle + photo blob, matching captures
+    const circleA = OPAQUE ? 1 : (MODE==="add" ? 0.45 : 1);
+    const blobA = OPAQUE ? 1 : (MODE==="add" ? 0.35 : 1);
+    if (op === "cover") {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = OPAQUE ? "rgb(220,20,20)" : `rgba(192,38,211,${circleA})`;
+      if (OPAQUE) { ctx.fillRect(0,0,W,H); return; }
+      ctx.beginPath(); ctx.arc(W*0.22, H*0.48, 120, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = "rgba(30,30,40,1)";
+      ctx.beginPath();
+      ctx.moveTo(W*0.58, H*0.18); ctx.bezierCurveTo(W*0.9,H*0.1, W*0.95,H*0.55, W*0.7,H*0.62);
+      ctx.bezierCurveTo(W*0.52,H*0.68, W*0.5,H*0.3, W*0.58,H*0.18); ctx.fill();
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.save();
+      ctx.globalAlpha = 1;
+      // approximate BSAdd: src*srcA + dst*dstA, dest is opaque video so dstA=1
+      // => dst + src*srcA  (additive)
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = OPAQUE ? "rgba(220,0,0,0.85)" : `rgba(244,114,182,${circleA})`;
+      if (OPAQUE) { ctx.fillRect(0,0,W,H); ctx.restore(); ctx.globalCompositeOperation="source-over"; return; }
+      ctx.beginPath(); ctx.arc(W*0.22, H*0.48, 120, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = `rgba(15,15,20,${blobA})`;
+      ctx.beginPath();
+      ctx.moveTo(W*0.58, H*0.18); ctx.bezierCurveTo(W*0.9,H*0.1, W*0.95,H*0.55, W*0.7,H*0.62);
+      ctx.bezierCurveTo(W*0.52,H*0.68, W*0.5,H*0.3, W*0.58,H*0.18); ctx.fill();
+      ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
+    }
+  }
+  function watermark(){
+    ctx.fillStyle = "rgba(200,200,210,0.55)";
+    ctx.font = "20px Microsoft YaHei, sans-serif";
+    ctx.fillText("GrandShow EE 未授权", W*0.52, H*0.78);
+    ctx.font = "16px Microsoft YaHei, sans-serif";
+    ctx.fillText("仅供个人学习、研究", W*0.52, H*0.84);
+  }
+
+  if (role === "clear") {
+    // leave checker / or black
+    const col = (step.color||[0,0,0,0]);
+    if (col[3] > 0.5) {
+      ctx.fillStyle = `rgba(${col[0]*255},${col[1]*255},${col[2]*255},${col[3]})`;
+      ctx.fillRect(0,0,W,H);
+    }
+  } else if (role === "video") {
+    video();
+  } else if (role === "overlay_cover") {
+    video(); overlay("cover");
+  } else if (role === "overlay_add") {
+    video(); overlay("add");
+  } else if (role === "blit_offscreen" || role === "blit_backbuffer") {
+    video(); overlay(MODE==="add"?"add":"cover");
+  } else if (role === "watermark" || role === "present") {
+    video(); overlay(MODE==="add"?"add":"cover"); watermark();
+  }
+
+  const thumb = $("thumb");
+  if (role === "present" || role === "watermark") {
+    thumb.src = "frames/thumbnail.png";
+    thumb.style.display = "block";
+  } else {
+    thumb.style.display = "none";
+  }
+  $("stageCap").textContent = (step.summary || step.title) +
+    (role==="present" || role==="watermark" ? "  下方为捕获缩略图实拍。" : "  上方为按 Blend 公式重建的阶段示意。");
+}
+
+function refresh(){
+  const step = STEPS[idx] || {title:"", kind:"present"};
+  renderSteps();
+  renderBlend(step);
+  renderGraph(step);
+  renderSeq(step);
+  drawDemo(step);
+}
+
+$("prev").onclick = () => { idx = (idx+STEPS.length-1)%STEPS.length; refresh(); };
+$("next").onclick = () => { idx = (idx+1)%STEPS.length; refresh(); };
+$("play").onclick = () => {
+  if (timer) { clearInterval(timer); timer=null; $("play").textContent="播放"; return; }
+  $("play").textContent="暂停";
+  timer = setInterval(() => { idx = (idx+1)%STEPS.length; refresh(); }, 1200);
+};
+document.addEventListener("keydown", e => {
+  if (e.key==="ArrowRight" || e.key===" ") { e.preventDefault(); $("next").click(); }
+  if (e.key==="ArrowLeft") { e.preventDefault(); $("prev").click(); }
+});
+refresh();
+</script>
+</body>
+</html>

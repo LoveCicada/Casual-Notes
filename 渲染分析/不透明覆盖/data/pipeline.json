@@ -1,0 +1,797 @@
+{
+  "case": "不透明覆盖",
+  "rdc": "不透明覆盖.rdc",
+  "mode": "cover",
+  "opaque": true,
+  "driver": "D3D11",
+  "thumbnail": {
+    "width": 1920,
+    "height": 1080
+  },
+  "headline": "覆盖 = 第二次全屏 Draw 仍使用 BSCover（SrcAlpha / InvSrcAlpha）。 不透明源纹理为 1920×1080 R8G8B8A8_UNORM。",
+  "blendStates": [
+    {
+      "blendEnable": true,
+      "srcBlend": "SRC_ALPHA",
+      "destBlend": "INV_SRC_ALPHA",
+      "blendOp": "ADD",
+      "srcBlendAlpha": "ONE",
+      "destBlendAlpha": "ONE",
+      "blendOpAlpha": "ADD",
+      "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+      "id": 47,
+      "name": "BSCover",
+      "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+    },
+    {
+      "blendEnable": true,
+      "srcBlend": "ONE",
+      "destBlend": "INV_SRC_ALPHA",
+      "blendOp": "ADD",
+      "srcBlendAlpha": "ONE",
+      "destBlendAlpha": "INV_SRC_ALPHA",
+      "blendOpAlpha": "ADD",
+      "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+      "id": 2212,
+      "name": "",
+      "colorFormula": "out.rgb = src.rgb * 1 + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * (1-src.a)"
+    }
+  ],
+  "textures": [
+    {
+      "id": 2612,
+      "width": 1920,
+      "height": 1080,
+      "format": "DXGI_FORMAT_B8G8R8A8_UNORM",
+      "usage": "D3D11_USAGE_DEFAULT",
+      "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET",
+      "name": "CustomOffScreenRenderer.Texture"
+    },
+    {
+      "id": 2325,
+      "width": 1920,
+      "height": 1080,
+      "format": "DXGI_FORMAT_B8G8R8A8_UNORM",
+      "usage": "D3D11_USAGE_DEFAULT",
+      "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET",
+      "name": "CustomOffScreenRendererVec.Texture"
+    },
+    {
+      "id": 2303,
+      "width": 256,
+      "height": 80,
+      "format": "DXGI_FORMAT_B8G8R8A8_UNORM",
+      "usage": "D3D11_USAGE_DEFAULT",
+      "bindFlags": "D3D11_BIND_SHADER_RESOURCE",
+      "name": "D2D Internal: Text Grayscale Lookup Table"
+    },
+    {
+      "id": 2328,
+      "width": 1920,
+      "height": 1080,
+      "format": "DXGI_FORMAT_D24_UNORM_S8_UINT",
+      "usage": "D3D11_USAGE_DEFAULT",
+      "bindFlags": "D3D11_BIND_DEPTH_STENCIL",
+      "name": "DepthStencil"
+    },
+    {
+      "id": 2615,
+      "width": 1920,
+      "height": 1080,
+      "format": "DXGI_FORMAT_D24_UNORM_S8_UINT",
+      "usage": "D3D11_USAGE_DEFAULT",
+      "bindFlags": "D3D11_BIND_DEPTH_STENCIL",
+      "name": "DepthStencil"
+    },
+    {
+      "id": 2167,
+      "width": 1920,
+      "height": 1080,
+      "format": "DXGI_FORMAT_B8G8R8A8_UNORM",
+      "usage": "D3D11_USAGE_DEFAULT",
+      "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET",
+      "name": "ScreenItemRenderer.Texture"
+    },
+    {
+      "id": 70796,
+      "width": 1280,
+      "height": 720,
+      "format": "DXGI_FORMAT_NV12",
+      "usage": "D3D11_USAGE_DEFAULT",
+      "bindFlags": "D3D11_BIND_SHADER_RESOURCE",
+      "name": "hw_tex.pTextureY"
+    },
+    {
+      "id": 70439,
+      "width": 1920,
+      "height": 1080,
+      "format": "DXGI_FORMAT_R8G8B8A8_UNORM",
+      "usage": "D3D11_USAGE_DEFAULT",
+      "bindFlags": "D3D11_BIND_SHADER_RESOURCE",
+      "name": "red.png"
+    }
+  ],
+  "draws": [
+    {
+      "seq": 176,
+      "api": "DrawIndexed",
+      "timestamp": "7775001319623",
+      "duration": "3",
+      "instanced": false,
+      "indexCount": 6,
+      "instanceCount": 0,
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "ONE",
+        "blendOpAlpha": "ADD",
+        "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+        "id": 47,
+        "name": "BSCover",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+      },
+      "blendId": 47,
+      "dest": [
+        {
+          "viewId": 2326,
+          "resourceId": 2325,
+          "viewName": "CustomOffScreenRendererVec.TextureRTV",
+          "resourceName": "CustomOffScreenRendererVec.Texture",
+          "texture": {
+            "id": 2325,
+            "width": 1920,
+            "height": 1080,
+            "format": "DXGI_FORMAT_B8G8R8A8_UNORM",
+            "usage": "D3D11_USAGE_DEFAULT",
+            "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET",
+            "name": "CustomOffScreenRendererVec.Texture"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "viewId": 74810,
+          "resourceId": 70796,
+          "viewName": "",
+          "resourceName": "hw_tex.pTextureY",
+          "texture": {
+            "id": 70796,
+            "width": 1280,
+            "height": 720,
+            "format": "DXGI_FORMAT_NV12",
+            "usage": "D3D11_USAGE_DEFAULT",
+            "bindFlags": "D3D11_BIND_SHADER_RESOURCE",
+            "name": "hw_tex.pTextureY"
+          }
+        },
+        {
+          "viewId": 74811,
+          "resourceId": 70796,
+          "viewName": "",
+          "resourceName": "hw_tex.pTextureY",
+          "texture": {
+            "id": 70796,
+            "width": 1280,
+            "height": 720,
+            "format": "DXGI_FORMAT_NV12",
+            "usage": "D3D11_USAGE_DEFAULT",
+            "bindFlags": "D3D11_BIND_SHADER_RESOURCE",
+            "name": "hw_tex.pTextureY"
+          }
+        }
+      ],
+      "destName": "CustomOffScreenRendererVec.Texture",
+      "sourceNames": [
+        "hw_tex.pTextureY",
+        "hw_tex.pTextureY"
+      ],
+      "vs": 51,
+      "ps": 58,
+      "drawIndex": 1,
+      "role": "video",
+      "title": "Draw1 视频底图",
+      "summary": "将 NV12 视频平面采样到离屏 RT（CustomOffScreenRendererVec.Texture），使用 BSCover"
+    },
+    {
+      "seq": 217,
+      "api": "DrawIndexed",
+      "timestamp": "7775001320452",
+      "duration": "1",
+      "instanced": false,
+      "indexCount": 6,
+      "instanceCount": 0,
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "ONE",
+        "blendOpAlpha": "ADD",
+        "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+        "id": 47,
+        "name": "BSCover",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+      },
+      "blendId": 47,
+      "dest": [
+        {
+          "viewId": 2326,
+          "resourceId": 2325,
+          "viewName": "CustomOffScreenRendererVec.TextureRTV",
+          "resourceName": "CustomOffScreenRendererVec.Texture",
+          "texture": {
+            "id": 2325,
+            "width": 1920,
+            "height": 1080,
+            "format": "DXGI_FORMAT_B8G8R8A8_UNORM",
+            "usage": "D3D11_USAGE_DEFAULT",
+            "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET",
+            "name": "CustomOffScreenRendererVec.Texture"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "viewId": 74812,
+          "resourceId": 70439,
+          "viewName": "",
+          "resourceName": "red.png",
+          "texture": {
+            "id": 70439,
+            "width": 1920,
+            "height": 1080,
+            "format": "DXGI_FORMAT_R8G8B8A8_UNORM",
+            "usage": "D3D11_USAGE_DEFAULT",
+            "bindFlags": "D3D11_BIND_SHADER_RESOURCE",
+            "name": "red.png"
+          }
+        }
+      ],
+      "destName": "CustomOffScreenRendererVec.Texture",
+      "sourceNames": [
+        "red.png"
+      ],
+      "vs": 51,
+      "ps": 58,
+      "drawIndex": 2,
+      "role": "overlay_cover",
+      "title": "Draw2 纹理覆盖",
+      "summary": "同一离屏 RT 上用 BSCover（SRC_ALPHA, INV_SRC_ALPHA）覆盖源纹理"
+    },
+    {
+      "seq": 243,
+      "api": "DrawIndexed",
+      "timestamp": "7775001321047",
+      "duration": "0",
+      "instanced": false,
+      "indexCount": 6,
+      "instanceCount": 0,
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "ONE",
+        "blendOpAlpha": "ADD",
+        "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+        "id": 47,
+        "name": "BSCover",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+      },
+      "blendId": 47,
+      "dest": [
+        {
+          "viewId": 2613,
+          "resourceId": 2612,
+          "viewName": "CustomOffScreenRenderer.TextureRTV",
+          "resourceName": "CustomOffScreenRenderer.Texture",
+          "texture": {
+            "id": 2612,
+            "width": 1920,
+            "height": 1080,
+            "format": "DXGI_FORMAT_B8G8R8A8_UNORM",
+            "usage": "D3D11_USAGE_DEFAULT",
+            "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET",
+            "name": "CustomOffScreenRenderer.Texture"
+          }
+        }
+      ],
+      "sources": [
+        {
+          "viewId": 2327,
+          "resourceId": 2325,
+          "viewName": "CustomOffScreenRendererVec.TextureSRV",
+          "resourceName": "CustomOffScreenRendererVec.Texture",
+          "texture": {
+            "id": 2325,
+            "width": 1920,
+            "height": 1080,
+            "format": "DXGI_FORMAT_B8G8R8A8_UNORM",
+            "usage": "D3D11_USAGE_DEFAULT",
+            "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET",
+            "name": "CustomOffScreenRendererVec.Texture"
+          }
+        }
+      ],
+      "destName": "CustomOffScreenRenderer.Texture",
+      "sourceNames": [
+        "CustomOffScreenRendererVec.Texture"
+      ],
+      "vs": 2185,
+      "ps": 2187,
+      "drawIndex": 3,
+      "role": "blit_offscreen",
+      "title": "Draw3 离屏合成",
+      "summary": "把 ScreenItem/中间结果拷到 CustomOffScreenRenderer.Texture"
+    },
+    {
+      "seq": 262,
+      "api": "DrawIndexed",
+      "timestamp": "7775002359449",
+      "duration": "3",
+      "instanced": false,
+      "indexCount": 6,
+      "instanceCount": 0,
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "ONE",
+        "blendOpAlpha": "ADD",
+        "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+        "id": 47,
+        "name": "BSCover",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+      },
+      "blendId": 47,
+      "dest": [
+        {
+          "viewId": 2210,
+          "resourceId": 2207,
+          "viewName": "DX11_BackBufferRTV",
+          "resourceName": "Dx11_BackBuffer",
+          "texture": null
+        }
+      ],
+      "sources": [
+        {
+          "viewId": 2614,
+          "resourceId": 2612,
+          "viewName": "CustomOffScreenRenderer.TextureSRV",
+          "resourceName": "CustomOffScreenRenderer.Texture",
+          "texture": {
+            "id": 2612,
+            "width": 1920,
+            "height": 1080,
+            "format": "DXGI_FORMAT_B8G8R8A8_UNORM",
+            "usage": "D3D11_USAGE_DEFAULT",
+            "bindFlags": "D3D11_BIND_SHADER_RESOURCE | D3D11_BIND_RENDER_TARGET",
+            "name": "CustomOffScreenRenderer.Texture"
+          }
+        }
+      ],
+      "destName": "Dx11_BackBuffer",
+      "sourceNames": [
+        "CustomOffScreenRenderer.Texture"
+      ],
+      "vs": 50,
+      "ps": 57,
+      "drawIndex": 4,
+      "role": "blit_backbuffer",
+      "title": "Draw4 提交 SwapChain",
+      "summary": "把离屏结果绘制到 Dx11_BackBuffer"
+    },
+    {
+      "seq": 275,
+      "api": "DrawIndexedInstanced",
+      "timestamp": "7775002364457",
+      "duration": "3",
+      "instanced": true,
+      "indexCount": 6,
+      "instanceCount": 23,
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "ONE",
+        "blendOpAlpha": "ADD",
+        "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+        "id": 47,
+        "name": "BSCover",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+      },
+      "blendId": 47,
+      "dest": [
+        {
+          "viewId": 2290,
+          "resourceId": 2207,
+          "viewName": "",
+          "resourceName": "Dx11_BackBuffer",
+          "texture": null
+        }
+      ],
+      "sources": [
+        {
+          "viewId": 2299,
+          "resourceId": 2298,
+          "viewName": "",
+          "resourceName": "D2D Internal: Text Cache Buffer",
+          "texture": null
+        },
+        {
+          "viewId": 2304,
+          "resourceId": 0,
+          "viewName": "",
+          "resourceName": "",
+          "texture": null
+        }
+      ],
+      "destName": "Dx11_BackBuffer",
+      "sourceNames": [
+        "D2D Internal: Text Cache Buffer",
+        "id:0"
+      ],
+      "vs": 50,
+      "ps": 57,
+      "role": "watermark",
+      "title": "D2D 未授权水印",
+      "summary": "Direct2D 在 backbuffer 上绘制授权水印（与覆盖/叠加业务无关）"
+    }
+  ],
+  "clears": [
+    {
+      "seq": 126,
+      "api": "ClearRenderTargetView",
+      "timestamp": "7775001307243",
+      "duration": "8",
+      "rtv": 2168,
+      "targetName": "ScreenItemRenderer.Texture",
+      "color": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "seq": 127,
+      "api": "ClearRenderTargetView",
+      "timestamp": "7775001307341",
+      "duration": "3",
+      "rtv": 2326,
+      "targetName": "CustomOffScreenRendererVec.Texture",
+      "color": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "seq": 220,
+      "api": "ClearRenderTargetView",
+      "timestamp": "7775001320720",
+      "duration": "6",
+      "rtv": 2613,
+      "targetName": "CustomOffScreenRenderer.Texture",
+      "color": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "seq": 248,
+      "api": "ClearRenderTargetView",
+      "timestamp": "7775002358302",
+      "duration": "7",
+      "rtv": 2210,
+      "targetName": "Dx11_BackBuffer",
+      "color": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": 1,
+      "kind": "clear",
+      "title": "Clear ScreenItemRenderer.Texture",
+      "summary": "清成 RGBA[0.0, 0.0, 0.0, 0.0]",
+      "targetName": "ScreenItemRenderer.Texture",
+      "rtv": 2168,
+      "color": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frameHint": "clear"
+    },
+    {
+      "id": 2,
+      "kind": "clear",
+      "title": "Clear CustomOffScreenRendererVec.Texture",
+      "summary": "清成 RGBA[0.0, 0.0, 0.0, 0.0]",
+      "targetName": "CustomOffScreenRendererVec.Texture",
+      "rtv": 2326,
+      "color": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frameHint": "clear"
+    },
+    {
+      "id": 3,
+      "kind": "draw",
+      "role": "video",
+      "title": "Draw1 视频底图",
+      "summary": "将 NV12 视频平面采样到离屏 RT（CustomOffScreenRendererVec.Texture），使用 BSCover",
+      "api": "DrawIndexed",
+      "instanced": false,
+      "indexCount": 6,
+      "instanceCount": 0,
+      "destName": "CustomOffScreenRendererVec.Texture",
+      "sourceNames": [
+        "hw_tex.pTextureY",
+        "hw_tex.pTextureY"
+      ],
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "ONE",
+        "blendOpAlpha": "ADD",
+        "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+        "id": 47,
+        "name": "BSCover",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+      },
+      "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * 1",
+      "frameHint": "video",
+      "drawRef": 0
+    },
+    {
+      "id": 4,
+      "kind": "draw",
+      "role": "overlay_cover",
+      "title": "Draw2 纹理覆盖",
+      "summary": "同一离屏 RT 上用 BSCover（SRC_ALPHA, INV_SRC_ALPHA）覆盖源纹理",
+      "api": "DrawIndexed",
+      "instanced": false,
+      "indexCount": 6,
+      "instanceCount": 0,
+      "destName": "CustomOffScreenRendererVec.Texture",
+      "sourceNames": [
+        "red.png"
+      ],
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "ONE",
+        "blendOpAlpha": "ADD",
+        "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+        "id": 47,
+        "name": "BSCover",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+      },
+      "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * 1",
+      "frameHint": "overlay_cover",
+      "drawRef": 1
+    },
+    {
+      "id": 5,
+      "kind": "clear",
+      "title": "Clear CustomOffScreenRenderer.Texture",
+      "summary": "清成 RGBA[0.0, 0.0, 0.0, 1.0]",
+      "targetName": "CustomOffScreenRenderer.Texture",
+      "rtv": 2613,
+      "color": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "frameHint": "clear"
+    },
+    {
+      "id": 6,
+      "kind": "draw",
+      "role": "blit_offscreen",
+      "title": "Draw3 离屏合成",
+      "summary": "把 ScreenItem/中间结果拷到 CustomOffScreenRenderer.Texture",
+      "api": "DrawIndexed",
+      "instanced": false,
+      "indexCount": 6,
+      "instanceCount": 0,
+      "destName": "CustomOffScreenRenderer.Texture",
+      "sourceNames": [
+        "CustomOffScreenRendererVec.Texture"
+      ],
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "ONE",
+        "blendOpAlpha": "ADD",
+        "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+        "id": 47,
+        "name": "BSCover",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+      },
+      "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * 1",
+      "frameHint": "blit_offscreen",
+      "drawRef": 2
+    },
+    {
+      "id": 7,
+      "kind": "clear",
+      "title": "Clear Dx11_BackBuffer",
+      "summary": "清成 RGBA[0.0, 0.0, 0.0, 0.0]",
+      "targetName": "Dx11_BackBuffer",
+      "rtv": 2210,
+      "color": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "frameHint": "clear"
+    },
+    {
+      "id": 8,
+      "kind": "draw",
+      "role": "blit_backbuffer",
+      "title": "Draw4 提交 SwapChain",
+      "summary": "把离屏结果绘制到 Dx11_BackBuffer",
+      "api": "DrawIndexed",
+      "instanced": false,
+      "indexCount": 6,
+      "instanceCount": 0,
+      "destName": "Dx11_BackBuffer",
+      "sourceNames": [
+        "CustomOffScreenRenderer.Texture"
+      ],
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "ONE",
+        "blendOpAlpha": "ADD",
+        "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+        "id": 47,
+        "name": "BSCover",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+      },
+      "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * 1",
+      "frameHint": "blit_backbuffer",
+      "drawRef": 3
+    },
+    {
+      "id": 9,
+      "kind": "draw",
+      "role": "watermark",
+      "title": "D2D 未授权水印",
+      "summary": "Direct2D 在 backbuffer 上绘制授权水印（与覆盖/叠加业务无关）",
+      "api": "DrawIndexedInstanced",
+      "instanced": true,
+      "indexCount": 6,
+      "instanceCount": 23,
+      "destName": "Dx11_BackBuffer",
+      "sourceNames": [
+        "D2D Internal: Text Cache Buffer",
+        "id:0"
+      ],
+      "blend": {
+        "blendEnable": true,
+        "srcBlend": "SRC_ALPHA",
+        "destBlend": "INV_SRC_ALPHA",
+        "blendOp": "ADD",
+        "srcBlendAlpha": "ONE",
+        "destBlendAlpha": "ONE",
+        "blendOpAlpha": "ADD",
+        "writeMask": "D3D11_COLOR_WRITE_ENABLE_ALL",
+        "id": 47,
+        "name": "BSCover",
+        "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+        "alphaFormula": "out.a = src.a * 1 + dst.a * 1"
+      },
+      "colorFormula": "out.rgb = src.rgb * src.a + dst.rgb * (1-src.a)",
+      "alphaFormula": "out.a = src.a * 1 + dst.a * 1",
+      "frameHint": "watermark",
+      "drawRef": 4
+    },
+    {
+      "id": 10,
+      "kind": "present",
+      "role": "present",
+      "title": "Present",
+      "summary": "IDXGISwapChain::Present，提交本帧",
+      "frameHint": "present"
+    }
+  ],
+  "names": {
+    "37": "RSNoCull",
+    "39": "SSPointClamp",
+    "43": "SSLinearClamp",
+    "47": "BSCover",
+    "49": "DSSNone",
+    "52": "BasicEffect.VertexTexLayout",
+    "66": "BasicEffect.m_CBVSDrawing",
+    "67": "BasicEffect.m_CBVSFrame",
+    "68": "BasicEffect.m_CBVSOnResize",
+    "69": "BasicEffect.m_CBPSDrawing",
+    "70": "BasicEffect.m_CBPSCellPty",
+    "71": "BasicEffect.m_CBPSFrame",
+    "72": "BasicEffect.m_CBXEffect",
+    "73": "BasicEffect.m_CBHSTessellation",
+    "74": "BasicEffect.m_CBLightHelperBuffer",
+    "50": "BasicEffect.Basic_VS",
+    "57": "BasicEffect.Basic_PS",
+    "51": "BasicEffect.3D_VS",
+    "58": "BasicEffect.3D_PS",
+    "2169": "ScreenItemRenderer.TextureSRV",
+    "2168": "ScreenItemRenderer.TextureRTV",
+    "2167": "ScreenItemRenderer.Texture",
+    "2209": "Swap Chain Backbuffer",
+    "2207": "Dx11_BackBuffer",
+    "2210": "DX11_BackBufferRTV",
+    "2284": "D2D Internal: Matrix Constant Buffer",
+    "2285": "D2D Internal: General Constant Buffer",
+    "2286": "D2D Internal: Pixel Shader Constant Buffer",
+    "2288": "D2D Internal: General Vertex Buffer",
+    "2298": "D2D Internal: Text Cache Buffer",
+    "2301": "D2D Internal: Atlas blend vertex buffer.",
+    "2302": "D2D Internal: Atlas blend index buffer.",
+    "2303": "D2D Internal: Text Grayscale Lookup Table",
+    "2329": "CustomOffScreenRendererVec.TextureDSV",
+    "2327": "CustomOffScreenRendererVec.TextureSRV",
+    "2326": "CustomOffScreenRendererVec.TextureRTV",
+    "2325": "CustomOffScreenRendererVec.Texture",
+    "2616": "CustomOffScreenRenderer.TextureDSV",
+    "2614": "CustomOffScreenRenderer.TextureSRV",
+    "2613": "CustomOffScreenRenderer.TextureRTV",
+    "2612": "CustomOffScreenRenderer.Texture",
+    "70439": "red.png",
+    "70796": "hw_tex.pTextureY"
+  }
+}
