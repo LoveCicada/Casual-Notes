@@ -14,6 +14,7 @@
 | [Blender](Blender/) | Blender 建模脚本与资产、抓帧分析、入门页、AI 控 Blender 调研 |
 | [Qt6](Qt6/) | Qt Multimedia 架构笔记与研究报告 |
 | [渲染分析](渲染分析/) | RenderDoc 捕获与混合模式（叠加 / 覆盖等）分析 |
+| [掉帧分析](掉帧分析/) | GPUView + PresentMon 采集目标进程 GPU/Present 数据，定位渲染帧率不稳与卡顿 |
 | [显卡驱动](显卡驱动/) | 显卡拼屏卡顿相关分析页 |
 | [毫秒-时码换算](毫秒-时码换算/) | 毫秒与时码换算小工具 |
 
@@ -22,3 +23,4 @@
 - HTML 笔记：用浏览器打开对应目录下的 `index.html`。
 - Blender 相关资产中含第三方模型，请查阅各目录下的 `ATTRIBUTION.txt` 并遵守原授权。
 - `AV1编码推拉流/tutorial/config.ini` 为范例配置，请自行填写密钥等敏感项后再用于本地服务。
+- **掉帧分析**：需已安装 Windows SDK Performance Toolkit（GPUView / xperf）。在 `掉帧分析` 目录以管理员运行 `Capture-GrandMappingDisplayer-GPUView.bat`（默认采集 30 秒，可传入秒数）；生成 CSV/ETL 后可用 `analyze_dual_swapchain_csv.py` 按 SwapChain 做统计。
